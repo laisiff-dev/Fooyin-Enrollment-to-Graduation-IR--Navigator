@@ -1,0 +1,1395 @@
+/* ==========================================================================
+   Fooyin Enrollment-to-Graduation IR Navigator — Design System & Layout
+   輔英科技大學全週期招生與保學決策導航系統 (SSOT v2.0)
+   ========================================================================== */
+
+:root {
+  --bg-app: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #edf2f9;
+  --bg-elevated: #f8fafd;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-color: #dbe3ef;
+  --border-strong: #cbd5e1;
+
+  --brand-primary: #0f4c81;
+  --brand-primary-light: #e0effe;
+  --brand-accent: #0284c7;
+  --brand-teal: #0d9488;
+
+  --status-green: #15803d;
+  --status-green-bg: #dcfce7;
+  --status-yellow: #b45309;
+  --status-yellow-bg: #fef3c7;
+  --status-red: #b91c1c;
+  --status-red-bg: #fee2e2;
+  --status-orange: #c2410c;
+  --status-orange-bg: #ffedd5;
+  --status-purple: #6d28d9;
+  --status-purple-bg: #ede9fe;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --font-sans: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="dark"] {
+  --bg-app: #0b1120;
+  --bg-surface: #131c31;
+  --bg-subtle: #1e293b;
+  --bg-elevated: #182338;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-color: #26354d;
+  --border-strong: #334155;
+
+  --brand-primary: #38bdf8;
+  --brand-primary-light: #0c2d48;
+  --brand-accent: #0ea5e9;
+  --brand-teal: #2dd4bf;
+
+  --status-green: #4ade80;
+  --status-green-bg: rgba(22, 163, 74, 0.2);
+  --status-yellow: #fbbf24;
+  --status-yellow-bg: rgba(217, 119, 6, 0.2);
+  --status-red: #f87171;
+  --status-red-bg: rgba(220, 38, 38, 0.22);
+  --status-orange: #fb923c;
+  --status-orange-bg: rgba(234, 88, 12, 0.24);
+  --status-purple: #c4b5fd;
+  --status-purple-bg: rgba(124, 58, 237, 0.22);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Alert Ticker (移植並升級 -deep-education/AlertTicker.jsx) */
+.alert-ticker-bar {
+  background: linear-gradient(90deg, #0f2942 0%, #0f4c81 55%, #115e59 100%);
+  color: #f8fafc;
+  padding: 7px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ticker-badge {
+  background: #ef4444;
+  color: #fff;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.ticker-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.ticker-item {
+  cursor: pointer;
+  opacity: 0.92;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.ticker-item:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* Top Header */
+.app-header {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  padding: 16px 24px 12px;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 900;
+}
+
+.header-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0f4c81, #0d9488);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 10px rgba(15, 76, 129, 0.25);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  color: var(--text-primary);
+}
+
+.brand-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Global 4-Tier Drill-Down & Program Stratification Bar */
+.drilldown-bar {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.drilldown-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.control-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+select, input[type="text"], input[type="number"] {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  outline: none;
+}
+
+select:focus, input:focus {
+  border-color: var(--brand-accent);
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+}
+
+.simpson-guard-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--status-green-bg);
+  color: var(--status-green);
+  border: 1px solid currentColor;
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.nav-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.nav-tab:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.nav-tab.active {
+  background: var(--brand-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 76, 129, 0.25);
+}
+
+[data-theme="dark"] .nav-tab.active {
+  color: #08111f;
+}
+
+.tab-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.nav-tab:not(.active) .tab-num {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  transition: all 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--bg-subtle);
+}
+
+.btn-primary {
+  background: var(--brand-primary);
+  color: #ffffff;
+  border-color: var(--brand-primary);
+}
+
+[data-theme="dark"] .btn-primary {
+  color: #08111f;
+}
+
+.btn-primary:hover {
+  opacity: 0.92;
+  background: var(--brand-primary);
+}
+
+/* Main Container */
+.main-container {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 18px 24px 48px;
+}
+
+/* Drill-Down Context Banner */
+.context-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--brand-primary);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.context-breadcrumb {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.context-metrics {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.mini-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mini-stat-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Grid Systems */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.grid-gis {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 1100px) {
+  .grid-2, .grid-3, .grid-gis {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cards */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.card-subtitle {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Indicator Cards (移植並升級 -deep-education/IndicatorCard.jsx) */
+.kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--brand-primary);
+}
+
+.kpi-card.light-green::before { background: var(--status-green); }
+.kpi-card.light-yellow::before { background: var(--status-yellow); }
+.kpi-card.light-red::before { background: var(--status-red); }
+.kpi-card.light-orange::before { background: var(--status-orange); }
+
+.kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.kpi-value {
+  font-family: var(--font-mono);
+  font-size: 25px;
+  font-weight: 800;
+  margin: 6px 0 4px;
+  color: var(--text-primary);
+}
+
+.kpi-delta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-green { background: var(--status-green-bg); color: var(--status-green); }
+.badge-yellow { background: var(--status-yellow-bg); color: var(--status-yellow); }
+.badge-red { background: var(--status-red-bg); color: var(--status-red); }
+.badge-orange { background: var(--status-orange-bg); color: var(--status-orange); }
+.badge-purple { background: var(--status-purple-bg); color: var(--status-purple); }
+.badge-blue { background: var(--brand-primary-light); color: var(--brand-primary); }
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table.ir-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+table.ir-table th {
+  text-align: left;
+  padding: 9px 10px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-weight: 700;
+  border-bottom: 2px solid var(--border-color);
+  white-space: nowrap;
+}
+
+table.ir-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+table.ir-table tr:hover td {
+  background: var(--bg-elevated);
+}
+
+table.ir-table tr.row-orange-overdue td {
+  background: var(--status-orange-bg);
+}
+
+.num {
+  font-family: var(--font-mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* GIS Map Container */
+#gis-map {
+  width: 100%;
+  height: 490px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  z-index: 10;
+}
+
+.gis-filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.school-detail-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.school-list-scroll {
+  max-height: 295px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+/* Sliders & Simulators */
+.slider-group {
+  margin-bottom: 14px;
+  padding: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--brand-primary);
+  cursor: pointer;
+}
+
+/* Progress Bars */
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: var(--bg-subtle);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+/* SVG Chart Containers */
+.svg-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.svg-chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Timeline */
+.timeline-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.timeline-node {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--brand-primary);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.timeline-month {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brand-primary);
+}
+
+/* Formula Cards */
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 12px;
+}
+
+.formula-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.formula-expr {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 8px 10px;
+  margin: 6px 0;
+  background: var(--bg-surface);
+  border-radius: 6px;
+  border: 1px dashed var(--border-strong);
+  color: var(--brand-primary);
+  overflow-x: auto;
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+/* Callout Alerts */
+.callout {
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--brand-primary);
+  background: var(--brand-primary-light);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.callout-warn {
+  border-left-color: var(--status-orange);
+  background: var(--status-orange-bg);
+}
+
+.callout-danger {
+  border-left-color: var(--status-red);
+  background: var(--status-red-bg);
+}
+
+/* ==========================================================================
+   GIS Base-Layer Switcher & Legend
+   ========================================================================== */
+.map-mode-switcher {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.map-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.map-mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.map-mode-btn.active {
+  background: var(--brand-primary);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .map-mode-btn.active {
+  color: #08111f;
+}
+
+.gis-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  padding: 7px 12px;
+  background: var(--bg-elevated);
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* ==========================================================================
+   Per-Module 3-Step Animated Action Strip (每頁頂部動態3步操作指引)
+   ========================================================================== */
+.step-guide-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  background: linear-gradient(90deg, var(--brand-primary-light) 0%, var(--bg-surface) 100%);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--brand-teal);
+  border-radius: var(--radius-sm);
+}
+
+.step-guide-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.step-pill-num {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--brand-teal);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0d9488;
+  display: inline-block;
+  animation: guidePulse 1.8s infinite ease-in-out;
+}
+
+@keyframes guidePulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.55); }
+  50% { transform: scale(1.25); box-shadow: 0 0 0 6px rgba(13, 148, 136, 0); }
+}
+
+.btn-accent-tour {
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+  color: #ffffff !important;
+  border: none;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3);
+}
+
+.btn-accent-tour:hover {
+  opacity: 0.93;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Interactive Spotlight Coach-Mark Tour (實境聚光燈動態導覽)
+   ========================================================================== */
+.tour-highlight-target {
+  position: relative !important;
+  z-index: 1102 !important;
+  border-radius: 10px;
+  animation: spotlightGlow 1.6s infinite ease-in-out;
+  box-shadow: 0 0 0 4px #0ea5e9, 0 0 0 9999px rgba(15, 23, 42, 0.62) !important;
+  background-color: var(--bg-surface);
+}
+
+@keyframes spotlightGlow {
+  0%, 100% { outline: 3px solid rgba(45, 212, 191, 0.9); outline-offset: 2px; }
+  50% { outline: 5px solid rgba(56, 189, 248, 1); outline-offset: 6px; }
+}
+
+.tour-popover {
+  position: fixed;
+  z-index: 1200;
+  width: min(410px, calc(100vw - 28px));
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--brand-accent);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.38);
+  display: none;
+  transition: top 0.25s ease, left 0.25s ease;
+}
+
+.tour-popover.open {
+  display: block;
+}
+
+.tour-step-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--brand-accent);
+  text-transform: uppercase;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 5px;
+  margin: 10px 0;
+}
+
+.tour-dot {
+  height: 6px;
+  flex: 1;
+  border-radius: 99px;
+  background: var(--border-strong);
+}
+
+.tour-dot.active {
+  background: var(--brand-accent);
+}
+
+/* ==========================================================================
+   Animated Operation Manual Modal (操作步驟與介面動態圖解視窗)
+   ========================================================================== */
+.guide-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.guide-modal-backdrop.open {
+  display: flex;
+}
+
+.guide-modal-dialog {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  max-width: 1080px;
+  width: 100%;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.guide-modal-header {
+  padding: 16px 22px;
+  background: linear-gradient(90deg, #0f4c81, #0d9488);
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.guide-modal-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+}
+
+/* CSS Animated UI Micro-Simulators (動態操作微縮模擬器) */
+.anim-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 820px) {
+  .anim-demo-grid { grid-template-columns: 1fr; }
+}
+
+.anim-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.anim-stage {
+  height: 118px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  margin: 10px 0;
+  padding: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 動畫 1：四層鑽取選單連動動畫 */
+.mock-select-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mock-pill {
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.mock-pill.anim-col {
+  animation: mockHighlight1 4s infinite;
+}
+
+.mock-pill.anim-dept {
+  animation: mockHighlight2 4s infinite;
+}
+
+.mock-result-bar {
+  margin-top: 12px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--brand-primary-light);
+  color: var(--brand-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  animation: mockResultFade 4s infinite;
+}
+
+.mock-cursor {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(2, 132, 199, 0.85);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  animation: cursorMoveSelect 4s infinite ease-in-out;
+}
+
+@keyframes cursorMoveSelect {
+  0%, 15% { top: 18px; left: 45px; transform: scale(1); }
+  22% { top: 18px; left: 45px; transform: scale(0.75); }
+  45% { top: 18px; left: 165px; transform: scale(1); }
+  52% { top: 18px; left: 165px; transform: scale(0.75); }
+  80%, 100% { top: 64px; left: 220px; transform: scale(1); }
+}
+
+@keyframes mockHighlight1 {
+  0%, 18% { background: var(--bg-subtle); color: var(--text-secondary); }
+  22%, 90% { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+  100% { background: var(--bg-subtle); }
+}
+
+@keyframes mockHighlight2 {
+  0%, 48% { background: var(--bg-subtle); color: var(--text-secondary); }
+  52%, 90% { background: #0d9488; color: #fff; border-color: #0d9488; }
+  100% { background: var(--bg-subtle); }
+}
+
+@keyframes mockResultFade {
+  0%, 50% { opacity: 0.35; transform: translateY(3px); }
+  58%, 92% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0.35; }
+}
+
+/* 動畫 2：GIS 雷達點擊定位動畫 */
+.mock-radar-ring {
+  position: absolute;
+  left: 48px;
+  top: 58px;
+  transform: translate(-50%, -50%);
+  border: 1px dashed #94a3b8;
+  border-radius: 50%;
+}
+
+.mock-school-pin {
+  position: absolute;
+  left: 74px;
+  top: 36px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #0284c7;
+  animation: pinPulseClick 3.6s infinite;
+}
+
+.mock-gis-popup {
+  position: absolute;
+  left: 112px;
+  top: 18px;
+  right: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border-left: 3px solid #0284c7;
+  font-size: 11.5px;
+  animation: popupAppear 3.6s infinite;
+}
+
+@keyframes pinPulseClick {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.6); }
+  35% { transform: scale(1.45); box-shadow: 0 0 0 10px rgba(2, 132, 199, 0); }
+}
+
+@keyframes popupAppear {
+  0%, 25% { opacity: 0.3; transform: translateX(6px); }
+  38%, 90% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0.3; }
+}
+
+/* 動畫 3：What-If 滑桿拖曳即時試算動畫 */
+.mock-slider-track {
+  height: 8px;
+  background: var(--bg-subtle);
+  border-radius: 99px;
+  position: relative;
+  margin-top: 14px;
+}
+
+.mock-slider-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0f4c81, #0d9488);
+  border-radius: 99px;
+  animation: sliderSweep 3.8s infinite ease-in-out;
+}
+
+.mock-slider-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0f4c81;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  position: absolute;
+  top: -4px;
+  animation: thumbSweep 3.8s infinite ease-in-out;
+}
+
+.mock-kpi-grow {
+  margin-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--status-green);
+  animation: kpiPulseText 3.8s infinite ease-in-out;
+}
+
+@keyframes sliderSweep {
+  0%, 100% { width: 28%; }
+  50% { width: 78%; }
+}
+
+@keyframes thumbSweep {
+  0%, 100% { left: 26%; }
+  50% { left: 76%; }
+}
+
+@keyframes kpiPulseText {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+/* 動畫 4：法規勾選連動 KPI 達成率動畫 */
+.mock-check-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 2px solid #0f4c81;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  animation: checkToggle 3.6s infinite;
+}
+
+.mock-kpi-meter-fill {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--status-green);
+  animation: kpiMeterJump 3.6s infinite ease-in-out;
+}
+
+@keyframes checkToggle {
+  0%, 30% { background: transparent; color: transparent; }
+  40%, 88% { background: #15803d; border-color: #15803d; color: #fff; }
+  100% { background: transparent; color: transparent; }
+}
+
+@keyframes kpiMeterJump {
+  0%, 30% { width: 45%; background: #d97706; }
+  42%, 88% { width: 96%; background: #15803d; }
+  100% { width: 45%; background: #d97706; }
+}
+
+/* ==========================================================================
+   Instant SVG Chart Floating Tooltip & Live Virtual-Cursor Demo System
+   ========================================================================== */
+.card, .kpi-grid, .timeline-node, table.ir-table tr {
+  scroll-margin-top: 230px;
+}
+
+.step-pill {
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.step-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand-accent);
+  background: var(--brand-primary-light);
+}
+
+.step-pill.active-step {
+  background: var(--brand-primary) !important;
+  color: #ffffff !important;
+  border-color: var(--brand-primary) !important;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+}
+
+[data-theme="dark"] .step-pill.active-step {
+  color: #08111f !important;
+}
+
+.btn-demo-playing {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+  animation: demoBtnPulse 1.2s infinite ease-in-out;
+}
+
+@keyframes demoBtnPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+  50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+}
+
+.demo-focus-pulse {
+  outline: 3.5px solid #0ea5e9 !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 8px rgba(14, 165, 233, 0.22), 0 10px 28px rgba(15, 23, 42, 0.18) !important;
+  transition: box-shadow 0.25s ease, outline 0.25s ease;
+}
+
+tr.demo-row-highlight td {
+  background: #bae6fd !important;
+  color: #0f172a !important;
+  font-weight: 700;
+  transition: background 0.25s ease;
+}
+
+/* 0ms 即時圖表浮動數據提示卡 */
+.ir-floating-tooltip {
+  position: fixed;
+  z-index: 1500;
+  pointer-events: none;
+  max-width: 310px;
+  background: rgba(15, 23, 42, 0.95);
+  color: #f8fafc;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  display: none;
+}
+
+.ir-floating-tooltip.visible {
+  display: block;
+}
+
+/* 虛擬動態游標與點擊波紋 */
+.virtual-demo-cursor {
+  position: fixed;
+  z-index: 1600;
+  left: -100px;
+  top: -100px;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  display: none;
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.38));
+}
+
+.virtual-demo-cursor.active {
+  display: block;
+}
+
+.virtual-demo-cursor.clicking {
+  transform: scale(0.82);
+}
+
+.virtual-cursor-ripple {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid #0ea5e9;
+  opacity: 0;
+}
+
+.virtual-demo-cursor.clicking .virtual-cursor-ripple {
+  animation: cursorClickWave 0.65s ease-out;
+}
+
+@keyframes cursorClickWave {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* 畫面頂部中央即時動態演練解說橫幅 */
+.live-demo-toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1550;
+  width: min(620px, calc(100vw - 28px));
+  background: linear-gradient(135deg, #0f172a 0%, #0f4c81 100%);
+  color: #ffffff;
+  border: 2px solid #38bdf8;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.45);
+  display: none;
+}
+
+.live-demo-toast.visible {
+  display: block;
+}
+
+/* SVG 可互動節點滑鼠懸停放大效果 */
+svg [data-tip] {
+  cursor: pointer;
+  transition: opacity 0.15s ease, stroke-width 0.15s ease;
+}
+
+svg circle[data-tip]:hover {
+  stroke: #0ea5e9 !important;
+  stroke-width: 3.5px !important;
+}
+
+svg path[data-tip]:hover {
+  stroke-opacity: 0.78 !important;
+}
+
+svg rect[data-tip]:hover {
+  opacity: 1 !important;
+  stroke: #0ea5e9;
+  stroke-width: 2px;
+}
+
+/* Print Diagnostic Sheet Mode */
+@media print {
+  .alert-ticker-bar, .nav-tabs, .header-actions, .gis-filter-bar,
+  .step-guide-strip, .tour-popover, .guide-modal-backdrop, .map-mode-switcher,
+  .ir-floating-tooltip, .virtual-demo-cursor, .live-demo-toast {
+    display: none !important;
+  }
+  .app-header {
+    position: static;
+    box-shadow: none;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .card, .kpi-card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
+
+

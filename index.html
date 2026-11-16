@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>輔英科技大學全週期招生與保學決策導航系統｜Fooyin Enrollment-to-Graduation IR Navigator</title>
+  <!-- Leaflet 免金鑰開放圖磚樣式（國土測繪中心 NLSC WMTS + Esri；離線時自動切換內建 SVG 雷達圖） -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="css/styles.css?v=2.2" />
+</head>
+<body>
+  <!-- 預警跑馬燈 (移植並升級 -deep-education/AlertTicker.jsx) -->
+  <div class="alert-ticker-bar">
+    <span class="ticker-badge">SSOT 即時診斷預警</span>
+    <div class="ticker-items">
+      <span class="ticker-item" data-target-tab="tab-funnel">🚨 [斷點四] 職安・保營・高長・資科管・休憩 5 系普高申請名額為 0，建議 116 移撥新闢</span>
+      <span class="ticker-item" data-target-tab="tab-retention">⚠️ [保學缺口] 大一 S1 期末不及格科次達 64.0% 未於期中獲預警，啟動第 4–6 週缺曠 10% 自動紅燈</span>
+      <span class="ticker-item" data-target-tab="tab-regulation">🟠 [法令治理] 預警要點・英檢門檻・招生基金・境外獎助 4 法規逾 9–11 年未修，列 115-2 優先審議</span>
+      <span class="ticker-item" data-target-tab="tab-workflow">📋 [閉環派工] 385 名仍在休學學生納編期滿前 30 日復學專責個管｜115/12/07 座談會 L2 數據簽認版</span>
+    </div>
+  </div>
+
+  <!-- 頂部導航與四層鑽取控制列 -->
+  <header class="app-header">
+    <div class="header-top-row">
+      <div class="brand-block">
+        <div class="brand-emblem">FYIR</div>
+        <div>
+          <h1 class="brand-title">輔英科技大學全週期招生與保學決策導航系統</h1>
+          <p class="brand-subtitle">
+            Fooyin Enrollment-to-Graduation IR Navigator ｜ 前端精準選才 × 中端穩定保學 × 後端適時畢業（雲地分流 K≥3 去識別化 SSOT）
+          </p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-start-tour" class="btn btn-accent-tour" title="逐步聚光燈高亮指引每個畫面如何操作">🧭 啟動介面動態導覽 (7步實境教學)</button>
+        <button id="btn-open-guide" class="btn btn-primary" title="開啟系統操作步驟 SOP 與動態介面圖解">📖 操作步驟與動態圖解</button>
+        <button id="btn-export-dept-csv" class="btn" title="匯出 UTF-8 BOM CSV 供 Excel 開啟無亂碼">⬇ 匯出 4院16+1系 CSV</button>
+        <button id="btn-print-sheet" class="btn" title="列印當前篩選之單系 IR 診斷單">🖨 列印單系診斷單</button>
+        <button id="btn-theme" class="btn" title="切換深色／淺色決策面板">🌗 主題切換</button>
+      </div>
+    </div>
+
+    <!-- 全校 → 4 學院 → 16 系科暨學士後護理系 四層鑽取與強制學制分層鎖 -->
+    <div id="drilldown-bar" class="drilldown-bar">
+      <div class="drilldown-controls">
+        <div class="control-group">
+          <label class="control-label" for="sel-college">Tier 2 學院鑽取：</label>
+          <select id="sel-college">
+            <option value="ALL">全校總覽（4 學院合計）</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="sel-dept">Tier 3 系科鑽取：</label>
+          <select id="sel-dept">
+            <option value="ALL">全部系科（16 系暨學後護）</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="sel-program">強制學制分層：</label>
+          <select id="sel-program">
+            <option value="ALL_STRATIFIED">全學制並列分層（防辛普森悖論）</option>
+            <option value="日四技">日四技（優先改善區・22.69%）</option>
+            <option value="日二技">日二技（核心支柱・27.40%）</option>
+            <option value="日五專">日五專（完免躍升・21.36%）</option>
+            <option value="進二技">進二技（在職支柱・18.21%）</option>
+            <option value="進四技">進四技（轉型回流・3.83%）</option>
+            <option value="碩士班">碩士班＋碩專班（+11.65%）</option>
+            <option value="學士後護理">學士後護理＋日二專（113新設）</option>
+          </select>
+        </div>
+      </div>
+      <div class="simpson-guard-pill" title="地端檢核器五已啟動：禁止未分層合併跨學制區域留存率">
+        🛡 辛普森悖論防護鎖已啟用｜地端 6 大防呆檢核通過
+      </div>
+    </div>
+
+    <!-- 六大功能模組路由頁籤 -->
+    <nav class="nav-tabs" aria-label="決策導航模組">
+      <button class="nav-tab active" data-tab="tab-source"><span class="tab-num">M1</span>生源消長與 8 縣市 GIS 圖台</button>
+      <button class="nav-tab" data-tab="tab-funnel"><span class="tab-num">M2</span>四技五階漏斗・競校桑基與早鳥檢定</button>
+      <button class="nav-tab" data-tab="tab-retention"><span class="tab-num">M3</span>S1–S8 穩定度與三階段智慧預警</button>
+      <button class="nav-tab" data-tab="tab-simulator"><span class="tab-num">M4</span>管道品質四象限與名額流用模擬器</button>
+      <button class="nav-tab" data-tab="tab-regulation"><span class="tab-num">M5</span>12+1 法規修訂與 115–117 校發 KPI</button>
+      <button class="nav-tab" data-tab="tab-workflow"><span class="tab-num">M6</span>全學年派工閉環・診斷單與公式架構</button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <!-- 動態鑽取麵包屑與核心指標摘要 -->
+    <section id="context-banner" class="context-banner"></section>
+
+    <!-- ==================================================================
+         TAB 1｜模組一：全學制生源消長與 8 縣市 GIS 精準投放圖台
+         ================================================================== -->
+    <section id="tab-source" class="tab-pane active">
+      <div class="step-guide-strip">
+        <div class="step-guide-steps">
+          <span class="pulse-dot"></span>
+          <strong style="font-size:12.5px;">本頁操作 3 步驟（可點選任一步驟直接演練）：</strong>
+          <span class="step-pill" data-step-demo="m1-1"><span class="step-pill-num">1</span>於地圖上方切換「同心圓距離圈」或「戰略分群」</span>
+          <span class="step-pill" data-step-demo="m1-2"><span class="step-pill-num">2</span>點選地圖圓點或右側學校列（如：道明中學）定位</span>
+          <span class="step-pill" data-step-demo="m1-3"><span class="step-pill-num">3</span>檢視右上側邊欄自動彈出之「報名轉換率與單系投放行動」</span>
+        </div>
+        <button class="btn btn-primary" data-demo-action="m1">▶ 動態示範本頁操作</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card light-green">
+          <div class="kpi-label">二技體系核心支柱占比 <span>日二技+進二技</span></div>
+          <div class="kpi-value">45.61%</div>
+          <div class="kpi-delta">校內五專直升每年約 300 人（5年 1,547 人）＋ 5+2 醫專貫通聯盟</div>
+        </div>
+        <div class="kpi-card light-green">
+          <div class="kpi-label">五專完全免試爆發成長 <span>留校率 95.95%</span></div>
+          <div class="kpi-value">26 → 128人</div>
+          <div class="kpi-delta">113→115 兩年躍升近 5 倍，帶動 115 日五專逆勢回升 +5.23%</div>
+        </div>
+        <div class="kpi-card light-yellow">
+          <div class="kpi-label">就讀集中高屏 vs 報名在中北 <span>潛在開發池</span></div>
+          <div class="kpi-value">71.88% / 34.2%</div>
+          <div class="kpi-delta">中北占四技報名 34.2% 惟轉換僅 8.0–8.8%；離島轉換 22.9% 全區最高</div>
+        </div>
+        <div class="kpi-card light-green">
+          <div class="kpi-label">報部校名防呆校正 <span>KPI 6-2-2</span></div>
+          <div class="kpi-value">0.00% 錯誤</div>
+          <div class="kpi-delta">地端自動剝離非五專 721 筆「附設國中」誤植、補齊 456 筆境外與縣市</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">111–115 學年度全校報部新生規模趨勢（N = 11,498）</h3>
+              <p class="card-subtitle">五年減少 591 人（-23.65%），降幅集中於 114–115 學年度，凸顯日四技與進四技結構轉型急迫性</p>
+            </div>
+          </div>
+          <div id="chart-cohort-trend" class="svg-chart-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">四技甄選＋申請：六大分區報名占比 vs 就讀轉換率（8,492 → 1,284）</h3>
+              <p class="card-subtitle">「報名在中北、就讀留高屏、離島高忠誠」：鎖定道明(190報/25讀)、溪湖、屏女、屏中精準轉化</p>
+            </div>
+          </div>
+          <div id="chart-regional-funnel" class="svg-chart-wrap"></div>
+        </div>
+      </div>
+
+      <!-- 免金鑰 8 縣市 GIS 精準投放圖台 -->
+      <div id="gis-card" class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">8 縣市生源戰略分群與四重同心圓 GIS 精準投放圖台（國土測繪中心 WMTS ／ 內建戰略雷達雙引擎）</h3>
+            <p class="card-subtitle">預設採用內政部國土測繪中心繁體中文通用電子地圖（支援本地檔案直接開啟、零 403 封鎖、免 API 金鑰），並可一鍵切換離線同心圓雷達圖</p>
+          </div>
+          <div class="map-mode-switcher" role="group" aria-label="地圖底圖切換">
+            <button class="map-mode-btn active" data-map-mode="nlsc_emap">🗺 國土測繪電子地圖</button>
+            <button class="map-mode-btn" data-map-mode="nlsc_photo">🛰 正射衛星影像</button>
+            <button class="map-mode-btn" data-map-mode="esri_street">🌐 Esri 街道圖</button>
+            <button class="map-mode-btn" data-map-mode="radar_svg">🎯 戰略同心圓雷達(免網路)</button>
+          </div>
+        </div>
+        <div class="gis-filter-bar">
+          <div class="control-group">
+            <label class="control-label" for="sel-gis-ring">① 同心圓距離圈：</label>
+            <select id="sel-gis-ring">
+              <option value="ALL">全部距離圈（8+縣市總覽）</option>
+              <option value="0-5km">0–5 km 大寮近距核心圈</option>
+              <option value="5-10km">5–10 km 鳳山・小港・林園圈</option>
+              <option value="10-50km">10–50 km 高屏南都會圈</option>
+              <option value="50-100km+">50–100 km+ 中彰投雲嘉澎東跨區圈</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="sel-gis-segment">② 戰略分群雷達：</label>
+            <select id="sel-gis-segment">
+              <option value="ALL">全部戰略分群</option>
+              <option value="核心標竿種子校">第 I/II 象限｜核心標竿種子校（優先體驗營）</option>
+              <option value="高報名低轉換潛力校">高報名低轉換潛力校（道明・溪湖・屏女・屏中）</option>
+              <option value="5+2醫專貫通聯盟">5+2 醫專貫通聯盟（臺南・仁德・育英・樹人・慈惠・敏惠）</option>
+              <option value="高生源高流失警戒校">第 III 象限｜高生源高流失警戒校（中山・樹德・鳳山商工）</option>
+              <option value="生源下滑需經營校">生源下滑需關係經營校（三信・復華）</option>
+              <option value="在地一條龍重點校">大寮林園在地一條龍重點校</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="gis-legend-row">
+          <strong>圖層圓點顏色說明（圓點大小＝5年報名規模）：</strong>
+          <span><i class="legend-dot" style="background:#15803d;"></i>第 I 象限標竿種子校</span>
+          <span><i class="legend-dot" style="background:#0284c7;"></i>第 II 象限／高報名低轉換潛力校</span>
+          <span><i class="legend-dot" style="background:#0d9488;"></i>5+2 醫專貫通聯盟</span>
+          <span><i class="legend-dot" style="background:#dc2626;"></i>第 III 象限高生源高流失警戒校</span>
+          <span><i class="legend-dot" style="background:#d97706;"></i>第 IV 象限零星／離島需保學校</span>
+        </div>
+
+        <div class="grid-gis" style="margin-bottom:0;">
+          <div>
+            <div id="gis-map"></div>
+            <div id="gis-radar-view" style="display:none;height:490px;border:1px solid var(--border-color);border-radius:8px;overflow:hidden;"></div>
+          </div>
+          <div>
+            <div id="gis-school-detail" class="school-detail-box"></div>
+            <div class="school-list-scroll">
+              <table class="ir-table">
+                <thead>
+                  <tr>
+                    <th>生源學校（點選定位）</th>
+                    <th class="num">距離</th>
+                    <th class="num">報名→就讀</th>
+                    <th class="num">留存率</th>
+                  </tr>
+                </thead>
+                <tbody id="gis-school-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 雙地理欄位分離返鄉回流 vs 真實跨區南下 -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">防呆檢核器四實證｜「入學前學校縣市 × 新生戶籍地縣市」分離返鄉回流與真實跨區南下</h3>
+            <p class="card-subtitle">破解單看畢業學校所在地之「跨區假象」，精準區分返鄉宣導與外縣市住宿保障策略</p>
+          </div>
+        </div>
+        <div id="dual-geo-cards" class="grid-3" style="margin-bottom:0;"></div>
+      </div>
+
+      <!-- 9大學制消長總表 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">111–115 學年度各學制新生消長與留校續學率對照表</h3>
+            <p class="card-subtitle">涵蓋日二技、日四技、日五專、進二技、進四技、碩士／碩專班、學士後護理與日二專</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ir-table">
+            <thead>
+              <tr>
+                <th>學制別</th>
+                <th class="num">111學年</th>
+                <th class="num">115學年</th>
+                <th class="num">5年合計 (全校占比)</th>
+                <th class="num">5年變化率</th>
+                <th class="num">留校續學率</th>
+                <th>戰略定位與改善方向</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-programs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 2｜模組二：四技三管道五階漏斗、競校流向與早鳥效益儀表板
+         ================================================================== -->
+    <section id="tab-funnel" class="tab-pane">
+      <div class="step-guide-strip">
+        <div class="step-guide-steps">
+          <span class="pulse-dot"></span>
+          <strong style="font-size:12.5px;">本頁操作 3 步驟（可點選任一步驟直接演練）：</strong>
+          <span class="step-pill" data-step-demo="m2-1"><span class="step-pill-num">1</span>由頂部選單切換「Tier 3 系科」自動展開該系專屬五階漏斗預警卡</span>
+          <span class="step-pill" data-step-demo="m2-2"><span class="step-pill-num">2</span>滑鼠移至下方桑基圖色帶檢視流向長庚／弘光／嘉藥人次</span>
+          <span class="step-pill" data-step-demo="m2-3"><span class="step-pill-num">3</span>拖曳右側「早鳥覆蓋率」與「δ_R」滑桿即時試算 116 預估註冊數</span>
+        </div>
+        <button class="btn btn-primary" data-demo-action="m2">▶ 動態示範本頁操作</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card light-red">
+          <div class="kpi-label">斷點一｜一階→二階棄考率 <span>黃金48h介入</span></div>
+          <div class="kpi-value">60.1% / 53.5%</div>
+          <div class="kpi-delta">申請 3,521 人次未進二階、甄選流失 53.5%；推書審/視訊面試與報名費減免</div>
+        </div>
+        <div class="kpi-card light-orange">
+          <div class="kpi-label">斷點二｜申請報到後放棄率 <span>競校攔截</span></div>
+          <div class="kpi-value">34.80%</div>
+          <div class="kpi-delta">五年放棄 403 人次，流向長庚科大 424 人次居首；熱門系備取拉至 2.0 倍</div>
+        </div>
+        <div class="kpi-card light-red">
+          <div class="kpi-label">斷點三｜聯登第 4 志願後棄保 <span>風險 2.15 倍</span></div>
+          <div class="kpi-value">38.35%</div>
+          <div class="kpi-delta">前 3 志願棄保僅 17.81%；放榜 72h 導師電訪試算 3.5 萬減免與預選課</div>
+        </div>
+        <div class="kpi-card light-green">
+          <div class="kpi-label">正向實證｜早鳥推薦勝算比 <span>p &lt; .001</span></div>
+          <div class="kpi-value">OR = 3.47</div>
+          <div class="kpi-delta">有推薦報到 61.42% vs 無推薦 31.43%；116 延伸「一階後至二階前」第二波</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        💡 <strong>四層鑽取提示：</strong>可由上方選單切換任一系科（例如「護理系」、「物理治療系」或普高申請缺位之「職業安全衛生系」），下方漏斗將即時切換為該系專屬「五階漏斗斷點預警卡」！
+      </div>
+
+      <!-- 三管道五階漏斗比較卡 -->
+      <div id="funnel-pipelines-grid" class="grid-3"></div>
+
+      <div class="grid-2">
+        <!-- 競校流向桑基圖 -->
+        <div id="sankey-card" class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">正備取放棄與競合流向桑基圖（Sankey Diagram）</h3>
+              <p class="card-subtitle">地端防呆檢核器六以 Regex 拆解《已報到校系(組)學程》字串，量化流向長庚(424)、弘光(58)、嘉藥(45)版圖</p>
+            </div>
+          </div>
+          <div id="chart-competitor-sankey" class="svg-chart-wrap"></div>
+        </div>
+
+        <!-- 早鳥推薦勝算比動態檢定與 116 回測校正滑桿 -->
+        <div id="eb-card" class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">早鳥教師推薦勝算比檢定卡 × 116 報到率回測校正（δ_R）</h3>
+              <p class="card-subtitle">115 申請正備取 N=372（有推薦 78/127=61.42% vs 無推薦 77/245=31.43%）；模擬擴編第二波推薦效益</p>
+            </div>
+          </div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>早鳥推薦覆蓋率目標（115基線 34% → 目標 65%）</span>
+              <span id="val-eb-cov" style="font-family:var(--font-mono);color:var(--brand-primary);">65%</span>
+            </div>
+            <input id="slider-eb-cov" type="range" min="25" max="85" step="1" value="65" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>116 報到率回測偏差校正項（δ_R，反映首日報到加發1萬與微學分）</span>
+              <span id="val-delta-r" style="font-family:var(--font-mono);color:var(--brand-primary);">+2.5 pp</span>
+            </div>
+            <input id="slider-delta-r" type="range" min="-8" max="10" step="0.5" value="2.5" />
+          </div>
+          <div id="eb-sim-output"></div>
+          <p style="font-size:11.5px;color:var(--text-muted);margin:10px 0 0;">
+            研究限制提醒：教師依就讀意向提名可能含自我選擇效果，且屬單一學年觀察，系統列為關聯性管理指標。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- 聯登志願序風險切點表 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">聯合登記分發「志願序風險切點」實證（111–114 勾稽 N = 419）</h3>
+              <p class="card-subtitle">第 4 志願起棄保率躍升至 35.7%–42.1%，確立放榜 72 小時黃金關懷名單篩選切點</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ir-table">
+              <thead>
+                <tr>
+                  <th>聯登錄取志願序區間</th>
+                  <th class="num">分發人數</th>
+                  <th class="num">未註冊人數</th>
+                  <th class="num">暑期棄保率</th>
+                  <th>8月放榜派工等級</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-uni-pref"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5系普高申請缺位機會表 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">斷點四｜普高申請缺位 5 系潛力診斷（116 名額流用依據）</h3>
+              <p class="card-subtitle">職安、高長、休憩、保營甄選轉換率皆超越全校均值（19.8%），新闢普高申請可立即挹注優質生源</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ir-table">
+              <thead>
+                <tr>
+                  <th>缺位系科名稱</th>
+                  <th class="num">111–115 申請名額</th>
+                  <th class="num">甄選實證轉換率</th>
+                  <th class="num">建議 116 新闢申請名額</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-missing-app"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 3｜模組三：S1–S8 雙軌就學穩定度與三階段智慧保學預警中樞
+         ================================================================== -->
+    <section id="tab-retention" class="tab-pane">
+      <div class="step-guide-strip">
+        <div class="step-guide-steps">
+          <span class="pulse-dot"></span>
+          <strong style="font-size:12.5px;">本頁操作 3 步驟（可點選任一步驟直接演練）：</strong>
+          <span class="step-pill" data-step-demo="m3-1"><span class="step-pill-num">1</span>將滑鼠移至左圖 S1–S8 折線節點比較各學制大一黃金攔截區</span>
+          <span class="step-pill" data-step-demo="m3-2"><span class="step-pill-num">2</span>檢視右圖生源學校四象限圓點（右上標竿體驗營 vs 右下家族共讀）</span>
+          <span class="step-pill" data-step-demo="m3-3"><span class="step-pill-num">3</span>對照下方橘底「辛普森悖論分層表」與「單科紅燈三階段預警」</span>
+        </div>
+        <button class="btn btn-primary" data-demo-action="m3">▶ 動態示範本頁操作</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card light-green">
+          <div class="kpi-label">教育部學16表升大二穩定率 <span>114世代新高</span></div>
+          <div class="kpi-value">93.14%</div>
+          <div class="kpi-delta">首年累計退學率由 111 世代 5.64% 壓低至 114 世代 3.20%</div>
+        </div>
+        <div class="kpi-card light-red">
+          <div class="kpi-label">休退雙高峰傳導鏈 <span>S1休學→S3退學</span></div>
+          <div class="kpi-value">45.4% → 34.2%</div>
+          <div class="kpi-delta">首次休學 45.44% 集中 S1；首次退學 34.22% 爆發於 S3 註冊關卡</div>
+        </div>
+        <div class="kpi-card light-orange">
+          <div class="kpi-label">仍在休學可積極挽回池 <span>復學專責個管</span></div>
+          <div class="kpi-value">385 人</div>
+          <div class="kpi-delta">曾休學 845 人中 45.56% 仍在休學；期滿前 30 日啟動日夜互轉與減修</div>
+        </div>
+        <div class="kpi-card light-red">
+          <div class="kpi-label">S1 不及格未獲期中預警缺口 <span>目標 &lt;15%</span></div>
+          <div class="kpi-value">64.00%</div>
+          <div class="kpi-delta">獲預警科次期末及格率達 62.65%，惟人工第11週登錄漏接 5,945 科次</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- S1-S8 縱貫留存曲線 -->
+        <div id="s1s8-card" class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">S1–S8 跨學期縱貫留存率曲線（二技畢業對齊正向留存）</h3>
+              <p class="card-subtitle">全校流失集中於 S1→S3（-10.01 個百分點）；同時標示日五專專四臨床實習期（S7–S8）留存下探警訊</p>
+            </div>
+          </div>
+          <div id="chart-s1-s8-curve" class="svg-chart-wrap"></div>
+        </div>
+
+        <!-- 日四技生源學校「規模×留存率」四象限圖 -->
+        <div id="school-quad-card" class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">日四技生源學校「入學規模 × 在校留存率」四象限散佈圖</h3>
+              <p class="card-subtitle">第 I/II 象限優先投入招生體驗營；第 III 象限（中山、樹德等）不縮減招生，以首週 UCAN 與家族共讀提升留存</p>
+            </div>
+          </div>
+          <div id="chart-school-quadrant" class="svg-chart-wrap"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- 強制學制分層防範辛普森悖論 -->
+        <div id="simpson-card" class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">防呆檢核器五｜強制學制分層破解「辛普森悖論」區域退學真相</h3>
+              <p class="card-subtitle">全校合併時中彰投苗留存(84.48%)看似等同高屏(84.49%)，實為仁德醫專升日二技高留存掩蓋日四技 24.24% 高退學風險！</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ir-table">
+              <thead>
+                <tr>
+                  <th>生源分區</th>
+                  <th class="num">全校合併留存(假象)</th>
+                  <th class="num">日四技退學率(真相)</th>
+                  <th class="num">日五專退學率</th>
+                  <th class="num">日二技退學率</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-simpson"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- S1 單科紅燈效應與三階段智慧預警 -->
+        <div id="early-warn-card" class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">S1 單科紅燈效應（N = 9,070）與三階段智慧保學預警防線</h3>
+              <p class="card-subtitle">大一上僅 1 科不及格，累計退學率即由 4.1% 倍增至 8.4%（2.1 倍）；4 科以上留存驟降至 52.32%</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ir-table">
+              <thead>
+                <tr>
+                  <th>大一上 (S1) 不及格科數</th>
+                  <th class="num">學生人數</th>
+                  <th class="num">截至114-2留存率</th>
+                  <th class="num">累計退學率</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-early-warning"></tbody>
+            </table>
+          </div>
+          <div class="callout callout-warn" style="margin-top:12px;margin-bottom:0;">
+            <strong>三階段智慧預警機制（修訂逾11年未修之《學業預警要點》）：</strong><br/>
+            ① <strong>第 1–4 週</strong>：UCAN 適配晤談＋外校經濟不利生申請 S1 每月 1 萬多元學習助學金 →
+            ② <strong>第 4–6 週</strong>：缺曠達 10% 系統自動亮紅燈推播導師 →
+            ③ <strong>第 8–10 週</strong>：期中 &lt;60 分自動匯入，達 ≥2 科強制媒合 SI 同儕課輔！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 4｜模組四：管道品質四象限與招生名額流用動態模擬器
+         ================================================================== -->
+    <section id="tab-simulator" class="tab-pane">
+      <div class="step-guide-strip">
+        <div class="step-guide-steps">
+          <span class="pulse-dot"></span>
+          <strong style="font-size:12.5px;">本頁操作 3 步驟（可點選任一步驟直接演練）：</strong>
+          <span class="step-pill" data-step-demo="m4-1"><span class="step-pill-num">1</span>左右拖曳下方 4 組滑桿模擬「移撥普高申請」與「重啟 1+4 國專部」</span>
+          <span class="step-pill" data-step-demo="m4-2"><span class="step-pill-num">2</span>即時觀察下方 4 張指標卡之準時畢業淨增、退學減少與 30% 動態基金</span>
+          <span class="step-pill" data-step-demo="m4-3"><span class="step-pill-num">3</span>由四象限圖右上角選單篩選特定學制，盤點紅燈縮減與綠燈擴編管道</span>
+        </div>
+        <button class="btn btn-primary" data-demo-action="m4">▶ 動態示範滑桿試算</button>
+      </div>
+
+      <div id="whatif-card" class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">116–117 名額流用 What-If 動態模擬器（整合少子化與競校磁吸 4 參數模型）</h3>
+            <p class="card-subtitle">拖曳模擬將「甄選／聯登／舊制單招」高流失名額移撥至「普高申請（含新闢保營/職安/高長）」與「1+4 國際專修部」之邊際效益</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <div class="slider-group">
+              <div class="slider-header">
+                <span>① 甄選／聯登移撥至「日四技普高申請」名額數（含新設保營15・職安12・高長10）</span>
+                <span id="lbl-shift-gen" style="font-family:var(--font-mono);color:var(--brand-primary);">65 名</span>
+              </div>
+              <input id="sim-shift-gen" type="range" min="0" max="140" step="5" value="65" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header">
+                <span>② 本國缺額流用重啟「1+4 國際專修部／新南向新型專班」名額數</span>
+                <span id="lbl-shift-intl" style="font-family:var(--font-mono);color:var(--brand-primary);">35 名</span>
+              </div>
+              <input id="sim-shift-intl" type="range" min="0" max="100" step="5" value="35" />
+            </div>
+          </div>
+          <div>
+            <div class="slider-group">
+              <div class="slider-header">
+                <span>③ 116 少子化生源自然變動率參數（α_demo）</span>
+                <span id="lbl-demo-rate" style="font-family:var(--font-mono);color:var(--brand-primary);">-4.5%</span>
+              </div>
+              <input id="sim-demo-rate" type="range" min="-12" max="2" step="0.5" value="-4.5" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header">
+                <span>④ 競校（長庚／弘光／國立科大）磁吸壓力係數（β_comp，1.00 為現況基線）</span>
+                <span id="lbl-comp-pull" style="font-family:var(--font-mono);color:var(--brand-primary);">1.00x</span>
+              </div>
+              <input id="sim-comp-pull" type="range" min="0.85" max="1.20" step="0.05" value="1.00" />
+            </div>
+          </div>
+        </div>
+        <div id="whatif-results"></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- 優勢選才四象限圖 -->
+        <div id="channel-quad-card" class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">優勢選才管道品質四象限（退學率 18.5% × 應屆準時畢業率 50% 切點）</h3>
+              <p class="card-subtitle">右上綠區為「招得進、留得住、準時畢」第 I 象限優勢管道；連續兩年退學 &gt;30% 自動亮紅燈</p>
+            </div>
+            <select id="sel-channel-prog">
+              <option value="ALL">全部學制管道</option>
+              <option value="日四技">日四技</option>
+              <option value="日五專">日五專</option>
+              <option value="日二技">日二技</option>
+              <option value="碩士班">碩士班</option>
+              <option value="進四技">進四技</option>
+              <option value="境外生">境外生</option>
+            </select>
+          </div>
+          <div id="chart-channel-quadrant" class="svg-chart-wrap"></div>
+        </div>
+
+        <!-- 畢業135年國考證照與薪資延伸串接面板 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">後端延伸接口｜串聯《畢業 1/3/5 年學生就業調查 IR 報告》表現</h3>
+              <p class="card-subtitle">預留 SSOT 契約欄位 `alumni_135_extension_schema`，將管道評估由準時畢業延伸至國考證照與薪資</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ir-table">
+              <thead>
+                <tr>
+                  <th>核心入學管道</th>
+                  <th class="num">國考／核心證照通過率</th>
+                  <th class="num">畢後1年全職就業率</th>
+                  <th class="num">畢後3年經常性月薪中位數</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-alumni-135"></tbody>
+            </table>
+          </div>
+          <div class="callout" style="margin-top:14px;margin-bottom:0;">
+            <strong>名額流用鐵律（Audit Rule）：</strong>單一管道若連續兩年累計退學率逾 <strong>30%</strong>（如一般外國生單招 40.0%、進四技舊制 52.91%）或第 IV 象限準時畢業率低於 <strong>35%</strong>，系統自動亮紅燈建議縮減名額並增設入學前查核。
+          </div>
+        </div>
+      </div>
+
+      <!-- 各管道完整評核表 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">全校各學制入學管道「退學率 × 應屆準時畢業率 × 紅綠燈控管」總表</h3>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ir-table">
+            <thead>
+              <tr>
+                <th>學制｜入學管道</th>
+                <th class="num">世代樣本數</th>
+                <th class="num">累計退學率</th>
+                <th class="num">應屆準時畢業率</th>
+                <th>四象限與動態燈號</th>
+                <th>實證診斷與名額流用建議</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-channels"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 5｜模組五：12+1 法規修訂進度與 115–117 校發 KPI 閉環管考看板
+         ================================================================== -->
+    <section id="tab-regulation" class="tab-pane">
+      <div class="step-guide-strip">
+        <div class="step-guide-steps">
+          <span class="pulse-dot"></span>
+          <strong style="font-size:12.5px;">本頁操作 3 步驟（可點選任一步驟直接演練）：</strong>
+          <span class="step-pill" data-step-demo="m5-1"><span class="step-pill-num">1</span>優先檢視下方橘底標示「逾 8–11 年未修」之 4 項核心法規</span>
+          <span class="step-pill" data-step-demo="m5-2"><span class="step-pill-num">2</span>直接點擊表格最左欄「模擬通過」核取方塊</span>
+          <span class="step-pill" data-step-demo="m5-3"><span class="step-pill-num">3</span>觀察上方「KPI 6-1 法規完成修訂率」進度條與綠燈即時跳升</span>
+        </div>
+        <button class="btn btn-primary" data-demo-action="m5">▶ 動態示範勾選連動</button>
+      </div>
+
+      <div class="callout callout-warn">
+        🟠 <strong>法規 × 策略 × KPI 動態聯動（移植並升級 REGULATION-FUYIN-CHECK ＆ LONTERM-FUYIN）：</strong>
+        橘底標示逾 <strong>8–11 年未修</strong>之四大優先法規；您可直接勾選下方表格左側核取方塊模擬「審議通過」，上方校發 KPI 6-1 達成率將即時連動更新！
+      </div>
+
+      <!-- 115-117 校發計畫與高教深耕 KPI 燈號卡 -->
+      <div id="kpi-cards-115-117" class="kpi-grid"></div>
+
+      <!-- 12+1 法規修訂總表 -->
+      <div id="reg-table-card" class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">12 項修訂法規 ＋ 1 項新訂《校務研究資料庫蒐集處理利用辦法》審議追蹤總表</h3>
+            <p class="card-subtitle">對應簡報第 22–23 頁整合總表，綁定招生委員會、教務、學務、獎助、行政與校務會議權責路徑</p>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="sel-reg-issue">依議題篩選：</label>
+            <select id="sel-reg-issue">
+              <option value="ALL">全部議題（12+1 項全列）</option>
+              <option value="議題一">議題一｜生源與獎助法規</option>
+              <option value="議題二">議題二｜穩定度與保學法規</option>
+              <option value="議題三">議題三｜入學管道與畢業門檻</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ir-table">
+            <thead>
+              <tr>
+                <th style="width:42px;">模擬通過</th>
+                <th>法規名稱與未修年限</th>
+                <th>對應IR議題</th>
+                <th>權責審議會議路徑</th>
+                <th>核心條文修正重點</th>
+                <th>目前管考狀態</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-regulations"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 6｜全學年 IR 派工閉環、單系診斷單號追蹤與雲地資安／公式架構
+         ================================================================== -->
+    <section id="tab-workflow" class="tab-pane">
+      <div class="step-guide-strip">
+        <div class="step-guide-steps">
+          <span class="pulse-dot"></span>
+          <strong style="font-size:12.5px;">本頁操作 3 步驟（可點選任一步驟直接演練）：</strong>
+          <span class="step-pill" data-step-demo="m6-1"><span class="step-pill-num">1</span>對照 4月・6月・8月・9月・10月 五大時間節點確認院系當月任務</span>
+          <span class="step-pill" data-step-demo="m6-2"><span class="step-pill-num">2</span>於「單系 IR 診斷單號追蹤制」輸入系科問題與對策，點擊「＋立案新增」</span>
+          <span class="step-pill" data-step-demo="m6-3"><span class="step-pill-num">3</span>點擊「⬇ 匯出診斷單追蹤 CSV」或右上角「🖨 列印單系診斷單」簽認歸檔</span>
+        </div>
+        <button class="btn btn-primary" data-demo-action="m6">▶ 動態示範立案派工</button>
+      </div>
+
+      <!-- 全學年 5 大節點派工閉環 -->
+      <div id="timeline-card" class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">全學年「IR 數據驅動 × 院系閉環協作」五大時間節點自動化派工流程</h3>
+            <p class="card-subtitle">對齊座談會簡報第 25 頁回饋機制，將靜態報表升級為 4月・6月・8月・9月學期中・10月 行動派工閉環</p>
+          </div>
+        </div>
+        <div id="workflow-timeline" class="timeline-list"></div>
+      </div>
+
+      <!-- 單系 IR 診斷單號追蹤制 -->
+      <div id="ticket-card" class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">單系 IR 診斷單號追蹤制（仿效長庚標竿建立院系年度追蹤閉環）</h3>
+            <p class="card-subtitle">支援於 115/12/07 座談會現場新增院系診斷需求單並匯出追蹤 CSV</p>
+          </div>
+          <button id="btn-export-tickets-csv" class="btn">⬇ 匯出診斷單追蹤 CSV</button>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:var(--bg-elevated);border-radius:8px;border:1px solid var(--border-color);">
+          <input id="inp-ticket-dept" type="text" placeholder="系科名稱（如：保健營養系）" style="width:170px;" />
+          <input id="inp-ticket-issue" type="text" placeholder="輸入 IR 數據診斷問題..." style="flex:1;min-width:200px;" />
+          <input id="inp-ticket-action" type="text" placeholder="輸入院系具體改善行動與配套..." style="flex:1;min-width:220px;" />
+          <button id="btn-add-ticket" class="btn btn-primary">＋ 立案新增診斷單</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ir-table">
+            <thead>
+              <tr>
+                <th>診斷單號</th>
+                <th>所屬院系</th>
+                <th>派工節點</th>
+                <th>IR 數據問題診斷</th>
+                <th>具體改善行動與配套</th>
+                <th>追蹤狀態</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-tickets"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 招生認養教師 -> 大一導師暑期數位交接單 -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">8 月開學前自動生成｜「招生認養教師 → 大一導師暑期數位交接單」（去識別化雜湊示範）</h3>
+            <p class="card-subtitle">地端以鹽值 SHA-256 隱匿學號與身分證，自動標註「第 III/IV 象限校、跨區南下生、聯登第 4 志願後晚錄取生」供導師首週晤談</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ir-table">
+            <thead>
+              <tr>
+                <th>鹽值雜湊識別碼</th>
+                <th>錄取系科(學制)</th>
+                <th>入學管道與志願序</th>
+                <th>生源屬性與象限標籤</th>
+                <th>暑期認養教師關懷紀錄</th>
+                <th>開學首月大一導師接棒任務</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-handover"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 雲地分流架構與 L1/L2/L3 三階驗收 -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">雲地分流 SSOT 架構圖（地端 Python 防呆清洗 × 雲端純統計視覺化）</h3>
+              <p class="card-subtitle">整合專案 `gemini-svg.svg` 架構藍圖，確保原始個資零上雲</p>
+            </div>
+          </div>
+          <div class="svg-chart-wrap" style="padding:8px;background:var(--bg-elevated);border-radius:8px;">
+            <img src="gemini-svg.svg" alt="雲地分流 SSOT 系統架構圖" style="width:100%;max-width:660px;margin:0 auto;display:block;" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">校內「AI 與數位治理策略工作小組」三階驗收與地端 ETL 自檢簽認</h3>
+              <p class="card-subtitle">執行 `python etl/etl_pipeline.py` 自動產出之最新防呆檢核紀錄</p>
+            </div>
+          </div>
+          <div class="callout" style="margin-bottom:10px;">
+            <strong>✅ 地端 `etl_pipeline.py` 六大防呆檢核器全部通過：</strong><br/>
+            • <strong>檢核器一</strong>：非日五專自動剝離「附設國中部」後綴（根除 721 筆誤植，報部錯誤率 0%）<br/>
+            • <strong>檢核器二</strong>：清除髒表頭換行空白、歸戶運動績優（219 人）與歷年整併系科<br/>
+            • <strong>檢核器三</strong>：補齊境外與漏記縣市（456 筆）並攔截母體漏入檔落差（228 人）<br/>
+            • <strong>檢核器四～六</strong>：雙地理返鄉分離、辛普森悖論分層鎖、S1–S8 二技畢業正向對齊與競校 Regex
+          </div>
+          <div style="font-size:13px;">
+            <p style="margin:6px 0;">🟢 <strong>第一階段（L1 資安清理）：</strong>已建立 `.gitignore` 阻絕 `.xlsx`/`.docx`/`~$` 鎖定檔與鹽值金鑰上雲。</p>
+            <p style="margin:6px 0;">🔵 <strong>第二階段（L2 數據簽認）：</strong>以 K≥3 匿名化 `ssot_ir_data.json` 供選才辦公室與 4 學院於 115/12/07 座談會簽認。</p>
+            <p style="margin:6px 0;">🟣 <strong>第三階段（L3 圖資納管）：</strong>移交圖資處地端伺服器排程串接教務缺曠、期中預警與 LINE 自動推播。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 16 項核心公式字典 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">全系統 16 項核心公式與統計檢定字典（已修復舊版字串跳脫亂碼）</h3>
+            <p class="card-subtitle">相容移植 `STUDENT-ENROLLED-2-ND` 公式字典並擴充勝算比檢定、辛普森分層與名額流用邊際模型</p>
+          </div>
+        </div>
+        <div id="formula-dictionary-grid" class="formula-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 0ms 即時圖表浮動數據提示卡 -->
+  <div id="ir-floating-tooltip" class="ir-floating-tooltip" role="tooltip"></div>
+
+  <!-- 實境虛擬動態游標（自動移動與點擊波紋演練） -->
+  <div id="virtual-demo-cursor" class="virtual-demo-cursor" aria-hidden="true">
+    <div class="virtual-cursor-ripple"></div>
+    <svg viewBox="0 0 28 28" width="30" height="30">
+      <path d="M5 3 L23 13 L14.5 15.5 L19 24 L15.5 25.5 L11 17 L5 22 Z" fill="#0ea5e9" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- 畫面頂部中央即時動態演練解說橫幅 -->
+  <div id="live-demo-toast" class="live-demo-toast" role="status" aria-live="polite">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <span id="live-demo-step-badge" class="badge" style="background:#38bdf8;color:#08111f;font-weight:800;">🎬 自動動態演練中</span>
+      <button id="btn-stop-live-demo" class="btn" style="padding:3px 10px;font-size:12px;background:#ef4444;color:#fff;border:none;">⏹ 停止演練</button>
+    </div>
+    <div id="live-demo-text" style="font-size:13.5px;font-weight:700;margin-top:7px;line-height:1.5;"></div>
+    <div class="progress-track" style="margin-top:8px;background:rgba(255,255,255,0.2);">
+      <div id="live-demo-progress" class="progress-fill" style="width:33%;background:#38bdf8;"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       實境聚光燈動態導覽浮層 (Interactive Spotlight Coach-Mark Tour)
+       ==================================================================== -->
+  <aside id="tour-popover" class="tour-popover" role="dialog" aria-modal="false" aria-label="介面動態操作導覽">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span id="tour-step-tag" class="tour-step-tag">🧭 動態導覽 Step 1 / 7</span>
+      <button id="btn-tour-close" class="btn" style="padding:2px 8px;font-size:11.5px;">✕ 結束</button>
+    </div>
+    <h4 id="tour-title" style="margin:8px 0 6px;font-size:15.5px;"></h4>
+    <p id="tour-desc" style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.6;"></p>
+    <div id="tour-dots" class="tour-dots"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">
+      <button id="btn-tour-demo" class="btn btn-accent-tour" style="font-size:12px;">✨ 自動示範此步驟動作</button>
+      <div style="display:flex;gap:6px;">
+        <button id="btn-tour-prev" class="btn" style="font-size:12px;">◀ 上一步</button>
+        <button id="btn-tour-next" class="btn btn-primary" style="font-size:12px;">下一步 ▶</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====================================================================
+       系統操作步驟 SOP 與動態介面圖解視窗 (Animated Operation Guide Modal)
+       ==================================================================== -->
+  <div id="guide-modal" class="guide-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="guide-modal-dialog">
+      <div class="guide-modal-header">
+        <div>
+          <h2 id="guide-modal-title" style="margin:0;font-size:18px;">📖 系統操作步驟說明 ＆ 互動介面動態圖解手冊</h2>
+          <div style="font-size:12px;opacity:0.9;margin-top:2px;">
+            透過下方 4 組「動態介面模擬動畫」與角色別 SOP，3 分鐘掌握全週期招生與保學決策導航操作
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-guide-launch-tour" class="btn" style="background:#ffffff;color:#0f4c81;border:none;font-weight:800;">🧭 啟動 7 步實境聚光燈導覽</button>
+          <button id="btn-close-guide" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.4);">✕ 關閉說明</button>
+        </div>
+      </div>
+
+      <div class="guide-modal-body">
+        <h3 style="margin:0 0 10px;font-size:15px;color:var(--brand-primary);">一、四大核心互動介面「動態操作演示」（自動循環播放）</h3>
+        <div class="anim-demo-grid">
+          <!-- 動態圖解 1：四層鑽取選單 -->
+          <div class="anim-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>① 頂部「學院 → 系科 → 學制分層」連動鑽取</strong>
+                <span class="badge badge-blue">全域控制列</span>
+              </div>
+              <div class="anim-stage">
+                <div class="mock-select-row">
+                  <span class="mock-pill anim-col">醫學與健康學院 ▾</span>
+                  <span>→</span>
+                  <span class="mock-pill anim-dept">保健營養系 [缺位] ▾</span>
+                </div>
+                <div class="mock-result-bar">⚡ 自動切換：單系五階漏斗預警卡 ＋ 該系診斷單！</div>
+                <div class="mock-cursor"></div>
+              </div>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-secondary);">
+                <strong>操作步驟：</strong>先選上方「Tier 2 學院」，再選「Tier 3 系科」，全系統麵包屑、M2 單系五階漏斗與 M6 診斷單會同步篩選至該系；切回「全部系科」即恢復全校視角。
+              </p>
+            </div>
+            <button class="btn btn-primary" data-jump-tab="tab-funnel" data-run-demo="m2">🚀 帶我前往體驗「單系鑽取漏斗」</button>
+          </div>
+
+          <!-- 動態圖解 2：GIS 圖台切換與點擊定位 -->
+          <div class="anim-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>② M1 八縣市 GIS 底圖切換與生源校點擊定位</strong>
+                <span class="badge badge-green">模組一 M1</span>
+              </div>
+              <div class="anim-stage">
+                <div class="mock-radar-ring" style="width:42px;height:42px;"></div>
+                <div class="mock-radar-ring" style="width:82px;height:82px;"></div>
+                <div style="position:absolute;left:44px;top:54px;width:8px;height:8px;border-radius:50%;background:#0f4c81;"></div>
+                <div class="mock-school-pin"></div>
+                <div class="mock-gis-popup">
+                  <strong>道明中學 (7.7 km)</strong><br/>
+                  報名 190 → 就讀 25 (13.2%)<br/>
+                  <span style="color:#0f4c81;font-weight:700;">對策：48h LINE 認養＋參訪</span>
+                </div>
+              </div>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-secondary);">
+                <strong>操作步驟：</strong>右上角可切換「國土測繪電子地圖／衛星影像／戰略同心圓雷達（免網路）」；選擇距離圈或分群後，點擊地圖圓點或右側校名，立即顯示該校轉換率與投放對策。
+              </p>
+            </div>
+            <button class="btn btn-primary" data-jump-tab="tab-source" data-run-demo="m1">🚀 帶我前往體驗「GIS 生源定位」</button>
+          </div>
+
+          <!-- 動態圖解 3：What-If 名額流用動態滑桿 -->
+          <div class="anim-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>③ M4 名額流用 What-If 滑桿即時試算</strong>
+                <span class="badge badge-purple">模組四 M4</span>
+              </div>
+              <div class="anim-stage">
+                <div style="font-size:11.5px;font-weight:700;">移撥高流失名額至普高申請（含新闢保營・職安・高長）：</div>
+                <div class="mock-slider-track">
+                  <div class="mock-slider-fill"></div>
+                  <div class="mock-slider-thumb"></div>
+                </div>
+                <div class="mock-kpi-grow">
+                  <span>普高申請註冊：192 人 (達標!)</span>
+                  <span>準時畢業淨增：+30 人</span>
+                </div>
+              </div>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-secondary);">
+                <strong>操作步驟：</strong>於 M2（早鳥覆蓋率）或 M4（名額流用模擬器）按住滑桿圓點左右拖曳，下方指標卡將即時重算預估註冊數、準時畢業增量、退學減少數與 30% 動態招生基金。
+              </p>
+            </div>
+            <button class="btn btn-primary" data-jump-tab="tab-simulator" data-run-demo="m4">🚀 帶我前往體驗「名額流用滑桿」</button>
+          </div>
+
+          <!-- 動態圖解 4：法規勾選連動 KPI -->
+          <div class="anim-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>④ M5 法規修訂勾選模擬 × 校發 KPI 跳升</strong>
+                <span class="badge badge-orange">模組五 M5</span>
+              </div>
+              <div class="anim-stage">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                  <span class="mock-check-box">✓</span>
+                  <span style="font-size:12px;font-weight:700;">勾選《學生學業成績預警實施要點》(逾11年未修)</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">連動校發 KPI 6-1 法規完成修訂率：</div>
+                <div class="progress-track"><div class="mock-kpi-meter-fill"></div></div>
+              </div>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-secondary);">
+                <strong>操作步驟：</strong>於 M5 法規表勾選左側「模擬通過」方塊，上方「KPI 6-1 逾2年未修法規完成修訂率」進度條會即時跳升並轉為綠燈；於 M6 可直接新增並匯出單系 IR 診斷單。
+              </p>
+            </div>
+            <button class="btn btn-primary" data-jump-tab="tab-regulation" data-run-demo="m5">🚀 帶我前往體驗「法規連動 KPI」</button>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 10px;font-size:15px;color:var(--brand-primary);">二、依使用者角色之「標準操作步驟（SOP）」</h3>
+        <div class="grid-3" style="margin-bottom:0;">
+          <div class="school-detail-box" style="margin:0;">
+            <span class="badge badge-blue">角色 A｜校長・副校長・選才專案辦公室</span>
+            <ol style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;">
+              <li>於 <strong>M1</strong> 檢視全校 9 大學制消長，點選 GIS「高報名低轉換潛力校」確認中北與高屏投放重點。</li>
+              <li>切換至 <strong>M4</strong> 拖曳名額流用滑桿，評估移撥甄選／聯登名額至普高申請與 1+4 國專部之淨增效益。</li>
+              <li>切換至 <strong>M5</strong> 管考橘底 4 項逾 9–11 年未修法規進度與 115–117 校發 KPI 紅黃綠燈。</li>
+            </ol>
+          </div>
+          <div class="school-detail-box" style="margin:0;">
+            <span class="badge badge-green">角色 B｜四院院長・16+1 系主任（12/07 座談會）</span>
+            <ol style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;">
+              <li>於頂部「Tier 3 系科鑽取」選擇貴系（如：護理系、保健營養系、職業安全衛生系）。</li>
+              <li>切至 <strong>M2</strong> 檢視貴系專屬「五階漏斗斷點預警卡」、備取倍率建議與流向長庚／弘光競合分析。</li>
+              <li>切至 <strong>M6</strong> 新增貴系年度「IR 診斷單號」，點擊右上角「🖨 列印單系診斷單」或匯出 CSV 攜回系務會議。</li>
+            </ol>
+          </div>
+          <div class="school-detail-box" style="margin:0;">
+            <span class="badge badge-purple">角色 C｜招生認養教師・大一導師・學務／教務同仁</span>
+            <ol style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;">
+              <li><strong>4月／6月（M2）</strong>：對一階通過考生於 48h 內啟動 LINE 輔導與第二波早鳥推薦鎖定。</li>
+              <li><strong>8月（M2 & M6）</strong>：針對聯登「第 4–10 志願錄取生」執行 72h 電訪，並由 M6 檢視「暑期導師數位交接單」。</li>
+              <li><strong>9月開學（M3）</strong>：優先晤談第 III/IV 象限生源校與跨區新生，第 4–6 週缺曠 10% 紅燈即時介入。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 外部免金鑰 Leaflet JS（若內網離線無法載入，系統自動切換內建 SVG 同心圓雷達圖） -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- 地端 ETL 產出之純統計去識別化 SSOT 資料契約 -->
+  <script src="data/ssot_ir_data.js?v=2.2"></script>
+  <!-- 視覺化圖表引擎與主控制器 -->
+  <script src="js/charts.js?v=2.2"></script>
+  <script src="js/app.js?v=2.2"></script>
+</body>
+</html>
+

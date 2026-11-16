@@ -1,0 +1,44 @@
+# =====================================================================
+# Fooyin Enrollment-to-Graduation IR Navigator — Cloud/Edge Guardrails
+# 嚴格執行「地端清洗去識別化、雲端純統計視覺化」資安分流規範 (L1/L2/L3)
+# =====================================================================
+
+# 1. 嚴禁原始學籍、報名、成績、內部簡報與名冊表冊上雲 (Prevent PII & Internal Doc Leaks)
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.docx
+*.doc
+*.pdf
+raw_data/
+private_data/
+on_premise_Dropzone/
+
+# 2. 嚴禁 Office 暫存鎖定檔與草稿上雲 (Prevent ~$ lock file leaks)
+~$*
+*.tmp
+*.bak
+
+# 3. 嚴禁去識別化鹽值金鑰與環境機敏變數上雲 (Protect SHA-256 Salt & Secrets)
+.env
+.env.*
+*.key
+*.salt
+salt_secret.txt
+
+# 4. 原始個資 CSV / TSV 阻擋（僅放行 data/ssot_ir_data.json 與 data/ssot_ir_data.js 聚合統計檔）
+raw_*.csv
+roster_*.csv
+student_*.csv
+
+# 5. Python / OS / IDE 系統快取
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
