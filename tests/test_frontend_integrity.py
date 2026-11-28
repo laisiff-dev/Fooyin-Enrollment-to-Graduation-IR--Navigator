@@ -49,7 +49,7 @@ class TestFrontendAndSSOTIntegrity(unittest.TestCase):
         self.assertTrue(ssot_path.exists())
         data = json.loads(ssot_path.read_text(encoding="utf-8"))
 
-        # 驗證五大契約鍵值齊備
+        # 驗證五大契約鍵值與年度報告資料庫齊備
         for key in (
             "meta",
             "hierarchy",
@@ -61,6 +61,7 @@ class TestFrontendAndSSOTIntegrity(unittest.TestCase):
             "quota_simulator",
             "regulation_kpi_links",
             "annual_workflow",
+            "ir_report_database",
         ):
             self.assertIn(key, data)
 
@@ -70,11 +71,23 @@ class TestFrontendAndSSOTIntegrity(unittest.TestCase):
         total_depts = sum(len(c["departments"]) for c in colleges)
         self.assertEqual(total_depts, 17)
 
-        # 驗證 12+1 項法規（含 4 項橘底逾 8-11 年未修法規）
+        # 驗證 12+1 項法規（含 4 項橘底優先未修法規，且每筆皆具備輔英官網與雲端報告雙來源查驗欄位）
         regs = data["regulation_kpi_links"]["regulations"]
         self.assertEqual(len(regs), 13)
         orange_overdue = [r for r in regs if r["overdue_priority_orange"]]
         self.assertEqual(len(orange_overdue), 4)
+        for r in regs:
+            self.assertTrue(r.get("web_verification"), f"Missing web_verification on {r['reg_id']}")
+            self.assertTrue(r.get("drive_report_source"), f"Missing drive_report_source on {r['reg_id']}")
+
+        # 驗證 KPI 全面引用雲端硬碟最新定稿文件（具備 drive_source_doc、drive_updated_date 與 target_116）
+        kpis = data["regulation_kpi_links"]["kpis"]
+        self.assertGreaterEqual(len(kpis), 8)
+        for k in kpis:
+            self.assertIn("target_116", k)
+            self.assertTrue(k.get("drive_source_doc"), f"Missing drive_source_doc on {k['kpi_id']}")
+            self.assertTrue(k.get("drive_updated_date"), f"Missing drive_updated_date on {k['kpi_id']}")
+        self.assertIn("provenance_registry", data["regulation_kpi_links"])
 
         # 驗證 K-匿名化細格遮罩生效 (單一細格 <3 人自動遮罩為 "<3" 且 value 為 None)
         masked_schools = [s for s in data["source_matrix_8counties"]["gis_schools"] if s["k_masked"]]
@@ -85,6 +98,25 @@ class TestFrontendAndSSOTIntegrity(unittest.TestCase):
         # 驗證無任何身分證字號格式明文外洩
         raw_text = ssot_path.read_text(encoding="utf-8")
         self.assertIsNone(re.search(r"\b[A-Z][12]\d{8}\b", raw_text))
+
+    def test_tutorial_video_subtitles_and_chapter_alignment(self) -> None:
+        mp4 = ROOT_DIR / "video" / "輔英全週期招生保學決策導航系統_完整操作教學.mp4"
+        srt = ROOT_DIR / "video" / "operation_guide_zhTW.srt"
+        vtt = ROOT_DIR / "video" / "operation_guide_zhTW.vtt"
+        ch_json = ROOT_DIR / "video" / "chapter_timestamps.json"
+
+        self.assertTrue(mp4.exists() and mp4.stat().st_size > 5_000_000)
+        self.assertTrue(srt.exists() and srt.stat().st_size > 2_000)
+        self.assertTrue(vtt.exists() and vtt.read_text(encoding="utf-8").startswith("WEBVTT"))
+        self.assertTrue(ch_json.exists())
+
+        ch_meta = json.loads(ch_json.read_text(encoding="utf-8"))
+        self.assertEqual(len(ch_meta["chapters"]), 10)
+        self.assertGreater(ch_meta["total_duration"], 360.0)
+
+        html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
+        seek_buttons = re.findall(r'data-video-seek="([^"]+)"', html)
+        self.assertEqual(len(seek_buttons), 10)
 
 
 if __name__ == "__main__":

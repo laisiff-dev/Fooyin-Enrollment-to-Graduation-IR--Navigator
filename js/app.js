@@ -10,6 +10,30 @@
     return;
   }
 
+  const STORAGE_KEY_DB = "FYIR_REPORT_TICKET_DB_V24";
+  const initialReportDb = DATA.ir_report_database || { reports: [], findings: [], sample_116_import: null };
+
+  function loadPersistedDb() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_DB);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.reports) && Array.isArray(parsed.findings) && Array.isArray(parsed.tickets)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.warn("localStorage unavailable or invalid, falling back to SSOT baseline.", e);
+    }
+    return {
+      reports: JSON.parse(JSON.stringify(initialReportDb.reports || [])),
+      findings: JSON.parse(JSON.stringify(initialReportDb.findings || [])),
+      tickets: JSON.parse(JSON.stringify(DATA.annual_workflow.diagnostic_tickets || [])),
+    };
+  }
+
+  const persisted = loadPersistedDb();
+
   const state = {
     activeTab: "tab-source",
     collegeId: "ALL",
@@ -23,12 +47,32 @@
     channelProgFilter: "ALL",
     regIssueFilter: "ALL",
     regSimulatedDone: new Set(),
-    tickets: [...DATA.annual_workflow.diagnostic_tickets],
+    reports: persisted.reports,
+    findings: persisted.findings,
+    tickets: persisted.tickets,
+    dbYearFilter: "ALL",
+    findingReportFilter: "ALL",
+    ticketYearFilter: "ALL",
+    selectedFindingIds: new Set(),
+    pendingImportBundle: null,
+    selectedDbFindingForForm: null,
     leafletMap: null,
     leafletLayerGroup: null,
     leafletBaseLayers: {},
     tourIndex: -1,
   };
+
+  function savePersistedDb() {
+    try {
+      localStorage.setItem(STORAGE_KEY_DB, JSON.stringify({
+        reports: state.reports,
+        findings: state.findings,
+        tickets: state.tickets,
+      }));
+    } catch (e) {
+      console.warn("Unable to persist DB to localStorage:", e);
+    }
+  }
 
   function esc(s) {
     return String(s ?? "")
@@ -172,6 +216,20 @@
     document.getElementById("btn-print-sheet").addEventListener("click", () => {
       window.print();
     });
+
+    // 快速前往「年度 IR 報告匯入口」
+    const quickImpBtn = document.getElementById("btn-quick-import");
+    if (quickImpBtn) {
+      quickImpBtn.addEventListener("click", () => {
+        switchTab("tab-workflow");
+        const hub = document.getElementById("report-import-hub");
+        if (hub) {
+          hub.scrollIntoView({ behavior: "smooth", block: "start" });
+          hub.classList.add("demo-focus-pulse");
+          setTimeout(() => hub.classList.remove("demo-focus-pulse"), 1800);
+        }
+      });
+    }
   }
 
   function switchTab(tabId) {
@@ -742,13 +800,19 @@
     drawChannelQuadrantAndTable();
     initQuotaWhatIfSliders();
 
-    // 畢業135年國考證照與薪資預留面板
-    document.getElementById("tbody-alumni-135").innerHTML = chData.alumni_135_extension_schema.metrics.map(m => `
+    // 畢業135年國考證照與薪資實證串聯面板
+    const alumniSchema = chData.alumni_135_extension_schema;
+    const subEl = document.getElementById("alumni-source-subtitle");
+    if (subEl && alumniSchema.school_summary_115) {
+      const s = alumniSchema.school_summary_115;
+      subEl.textContent = `來源：${alumniSchema.source_report}｜全校滿1→3→5年就業率 ${s.yr1_employment_pct}% → ${s.yr3_employment_pct}% → ${s.yr5_employment_pct}%（滿3年同公司留任 ${s.yr3_same_company_retention_pct}%）`;
+    }
+    document.getElementById("tbody-alumni-135").innerHTML = alumniSchema.metrics.map(m => `
       <tr>
         <td><strong>${esc(m.channel)}</strong></td>
-        <td class="num">${m.license_pass_pct}%</td>
+        <td class="num"><span class="badge ${m.license_pass_pct >= 75 ? "badge-green" : "badge-yellow"}">${m.license_pass_pct}%</span></td>
         <td class="num">${m.yr1_fulltime_pct}%</td>
-        <td class="num">NT$ ${m.yr3_median_salary_ntd.toLocaleString()}</td>
+        <td class="num"><strong>NT$ ${m.yr3_median_salary_ntd.toLocaleString()}</strong></td>
       </tr>
     `).join("");
   }
@@ -880,39 +944,98 @@
   }
 
   function drawRegulationAndKpiTables() {
-    const regs = DATA.regulation_kpi_links.regulations;
-    const kpis = DATA.regulation_kpi_links.kpis;
+    const regBundle = DATA.regulation_kpi_links;
+    const regs = regBundle.regulations;
+    const kpis = regBundle.kpis;
+    const prov = regBundle.provenance_registry;
 
-    const filteredRegs = state.regIssueFilter === "ALL"
-      ? regs
-      : regs.filter(r => r.issues.includes(state.regIssueFilter));
+    // 渲染雙來源權威佐證與交叉校正摘要
+    const provBox = document.getElementById("provenance-reconcile-box");
+    const syncBadge = document.getElementById("badge-sync-date");
+    if (syncBadge && prov && prov.last_synced_date) {
+      syncBadge.textContent = `雙來源同步查驗：${prov.last_synced_date}`;
+    }
+    if (provBox && prov) {
+      const kpiSourcesHtml = (prov.drive_kpi_authoritative_sources || []).map(s => `
+        <li><strong>${esc(s.title)}</strong> <span class="badge badge-blue">${esc(s.updated_date)}</span></li>
+      `).join("");
+      const recHtml = (prov.key_reconciliations || []).slice(0, 6).map(item => `
+        <li>${esc(item)}</li>
+      `).join("");
+      provBox.innerHTML = `
+        <div class="provenance-col">
+          <div class="provenance-col-title">☁️ Google 雲端硬碟最新 KPI 與 IR 報告權威引用源</div>
+          <ul class="provenance-list">${kpiSourcesHtml}</ul>
+        </div>
+        <div class="provenance-col">
+          <div class="provenance-col-title">🌐 輔英官網 (fy.edu.tw) × 雲端報告交叉查驗重大校正摘要</div>
+          <ul class="provenance-list">${recHtml}</ul>
+        </div>
+      `;
+    }
 
-    const doneCount = state.regSimulatedDone.size;
-    const totalCount = regs.length;
-    const simulatedCompletionPct = Math.min(100, Math.round(((5 + doneCount) / totalCount) * 100));
+    let filteredRegs = regs;
+    if (state.regIssueFilter === "OVERDUE_ORANGE") {
+      filteredRegs = regs.filter(r => r.overdue_priority_orange);
+    } else if (state.regIssueFilter === "RECENT_114_115") {
+      filteredRegs = regs.filter(r => r.recently_amended_114_115);
+    } else if (state.regIssueFilter !== "ALL") {
+      filteredRegs = regs.filter(r => r.issues.includes(state.regIssueFilter));
+    }
+
+    // 計算近2年已修訂基準 + 使用者勾選模擬新通過數（排除已計入近2年已修者重複加計，但勾選任一未修法規即推進完成率！）
+    const baseRecentIds = new Set(regs.filter(r => r.recently_amended_114_115).map(r => r.reg_id));
+    const combinedCompletedIds = new Set([...baseRecentIds, ...state.regSimulatedDone]);
+    const totalExisting = regs.filter(r => !r.is_new).length || 12;
+    const existingDoneCount = Array.from(combinedCompletedIds).filter(id => {
+      const found = regs.find(x => x.reg_id === id);
+      return found && !found.is_new;
+    }).length;
+    const newLawBonus = state.regSimulatedDone.has("REG-13") ? 1 : 0;
+    const simulatedCompletionPct = Math.min(
+      100,
+      Number((((existingDoneCount + newLawBonus * 0.5) / totalExisting) * 100).toFixed(2))
+    );
 
     document.getElementById("tbody-regulations").innerHTML = filteredRegs.map(r => {
       const checked = state.regSimulatedDone.has(r.reg_id);
       const rowCls = r.overdue_priority_orange && !checked ? "row-orange-overdue" : "";
+      const ageBadge = r.overdue_priority_orange
+        ? `<span class="badge badge-orange">橘底優先：逾 ${r.years_unamended} 年未修</span>`
+        : (r.is_new
+          ? `<span class="badge badge-purple">配合115.10新組織規程新訂</span>`
+          : (r.recently_amended_114_115
+            ? `<span class="badge badge-green">官網確認 114–115 已修 (${r.years_unamended}年)</span>`
+            : `<span class="badge badge-yellow">逾 ${r.years_unamended} 年待檢修</span>`));
+
       return `
         <tr class="${rowCls}">
           <td>
-            <input type="checkbox" data-reg-check="${esc(r.reg_id)}" ${checked ? "checked" : ""} title="勾選模擬完成修訂，即時連動上方校發 KPI！"/>
+            <input type="checkbox" data-reg-check="${esc(r.reg_id)}" ${checked ? "checked" : ""} title="勾選模擬完成115-2修訂，即時連動上方校發 KPI 6-1！"/>
           </td>
           <td>
             <strong>${esc(r.name)}</strong>
-            <div style="margin-top:3px;">
-              ${r.overdue_priority_orange ? `<span class="badge badge-orange">橘底優先：逾 ${r.years_unamended} 年未修</span>` : ""}
-              ${r.is_new ? `<span class="badge badge-purple">115 新訂核心辦法</span>` : ""}
-              <span style="font-size:11.5px;color:var(--text-muted)">最後修訂：${esc(r.last_amended)}</span>
+            <div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+              ${ageBadge}
+              ${r.issues.map(i => `<span class="badge badge-blue">${esc(i)}</span>`).join("")}
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
+              🌐 官網最新核定：<strong>${esc(r.last_amended)}</strong>
+              ${r.ir_report_cited_date && r.ir_report_cited_date !== r.last_amended ? `｜📄 原報告載：${esc(r.ir_report_cited_date)}` : ""}
             </div>
           </td>
-          <td>${r.issues.map(i => `<span class="badge badge-blue" style="margin-right:3px;">${esc(i)}</span>`).join("")}</td>
-          <td style="font-size:12px;">${esc(r.committees.join(" → "))}</td>
-          <td style="font-size:12.5px;max-width:390px;">${esc(r.key_amendment)}</td>
+          <td style="font-size:11.8px;max-width:320px;line-height:1.5;">
+            <div style="color:var(--brand-primary);font-weight:600;">${esc(r.web_verification || "")}</div>
+            <div style="color:var(--text-muted);margin-top:2px;">📂 ${esc(r.drive_report_source || "")}</div>
+          </td>
+          <td style="font-size:12px;">
+            ${esc(r.committees.join(" → "))}
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">對應策略：${esc((r.plan_codes || []).join("、"))}</div>
+          </td>
+          <td style="font-size:12.5px;max-width:360px;">${esc(r.key_amendment)}</td>
           <td>
-            <span class="badge ${checked ? "badge-green" : (r.overdue_priority_orange ? "badge-orange" : "badge-yellow")}">
-              ${checked ? "模擬已完成修訂" : esc(r.status)}
+            <span class="badge ${checked ? "badge-green" : (r.overdue_priority_orange ? "badge-orange" : (r.recently_amended_114_115 ? "badge-green" : "badge-yellow"))}">
+              ${checked ? "模擬已完成115-2修訂" : esc(r.status)}
             </span>
           </td>
         </tr>
@@ -928,7 +1051,7 @@
       });
     });
 
-    // 校發 KPI 卡片（動態反應法規修訂模擬進度）
+    // 校發 KPI 卡片（全面引用雲端硬碟最新 11/24–11/26 定稿數據，並動態反應法規修訂模擬進度）
     document.getElementById("kpi-cards-115-117").innerHTML = kpis.map(k => {
       let curVal = k.current_115;
       let light = k.light;
@@ -937,8 +1060,8 @@
         if (curVal >= 95) light = "green";
       }
       const progressRatio = k.direction === "higher_better"
-        ? Math.min(100, Math.max(12, ((curVal - k.baseline_114 * 0.85) / (k.target_117 - k.baseline_114 * 0.85)) * 100))
-        : Math.min(100, Math.max(15, ((k.baseline_114 * 1.2 - curVal) / (k.baseline_114 * 1.2 - k.target_117)) * 100));
+        ? Math.min(100, Math.max(14, ((curVal - k.baseline_114 * 0.85) / Math.max(0.5, k.target_117 - k.baseline_114 * 0.85)) * 100))
+        : Math.min(100, Math.max(16, ((k.baseline_114 * 1.15 - curVal) / Math.max(0.5, k.baseline_114 * 1.15 - k.target_117)) * 100));
 
       const barColor = light === "green" ? "var(--status-green)" : (light === "red" ? "var(--status-red)" : "var(--status-yellow)");
       return `
@@ -948,26 +1071,528 @@
             <span class="badge badge-${light === "green" ? "green" : (light === "red" ? "red" : "yellow")}">${esc(k.code)}</span>
           </div>
           <div style="font-weight:700;font-size:14px;margin-top:6px;">${esc(k.title)}</div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;">
-            <span style="font-size:11.5px;color:var(--text-muted)">114基線 ${k.baseline_114}${k.unit}</span>
-            <span style="font-family:var(--font-mono);font-size:20px;font-weight:800;">現況 ${curVal}${k.unit}</span>
-            <span style="font-size:12px;font-weight:700;color:var(--brand-primary)">117目標 ${k.target_117}${k.unit}</span>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;color:var(--text-muted)">114基準 ${k.baseline_114}${k.unit}</span>
+            <span style="font-family:var(--font-mono);font-size:19px;font-weight:800;">115最新 ${curVal}${k.unit}</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--brand-primary)">116目標 ${k.target_116 ?? "-"}${k.unit}｜117目標 ${k.target_117}${k.unit}</span>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${progressRatio}%;background:${barColor};"></div></div>
+          ${k.plan_floor_note ? `<div style="font-size:11px;font-weight:600;color:var(--brand-teal);margin-top:3px;">📌 ${esc(k.plan_floor_note)}</div>` : ""}
           <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">${esc(k.note)}</div>
+          ${k.drive_source_doc ? `<div class="kpi-source-foot">☁️ 雲端引用：${esc(k.drive_source_doc)}（${esc(k.drive_updated_date || "")}）</div>` : ""}
         </div>
       `;
     }).join("");
   }
 
   // ========================================================================
-  // 模組六：全學年派工閉環、單系診斷單號追蹤、雲地架構與 16 公式字典
+  // 模組六：年度 IR 專責招生報告匯入口、診斷資料庫、全學年派工與單系診斷單中樞
   // ========================================================================
+  const DEPT_LOOKUP_LIST = (function () {
+    const arr = [];
+    DATA.hierarchy.colleges.forEach(c => {
+      c.departments.forEach(d => {
+        arr.push({ kw: d.dept_name, dept: d.dept_name, dept_id: d.dept_id, college: c.college_name });
+        if (d.short_name && d.short_name.length >= 2) {
+          arr.push({ kw: d.short_name, dept: d.dept_name, dept_id: d.dept_id, college: c.college_name });
+        }
+      });
+    });
+    arr.sort((a, b) => b.kw.length - a.kw.length);
+    return arr;
+  })();
+
+  function resolveDeptCode(deptName) {
+    for (const item of DEPT_LOOKUP_LIST) {
+      if (deptName.includes(item.kw)) return { code: item.dept_id, college: item.college, canon: item.dept };
+    }
+    return { code: "GEN", college: "全校跨院專班", canon: deptName || "全校跨院系共通" };
+  }
+
+  function inferMilestoneFromText(txt) {
+    if (/一階|二階|棄考|早鳥|書審|視訊/.test(txt)) return "4月一階認養";
+    if (/報到|放棄|長庚|弘光|嘉藥|備取|微學分|5\+2/.test(txt)) return "6月報到競合";
+    if (/聯登|志願|72小時|72h|交接/.test(txt)) return "8月暑期交接";
+    if (/休學|退學|預警|缺曠|不及格|復學|UCAN|留存|實習/.test(txt)) return "9月智慧預警";
+    return "10月名額流用";
+  }
+
+  // 免外部套件直接於瀏覽器解壓解析 Word (.docx) 專責報告段落
+  async function extractDocxTextInBrowser(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const view = new DataView(arrayBuffer);
+    const decoder = new TextDecoder("utf-8");
+    let offset = 0;
+
+    while (offset + 30 < bytes.length) {
+      const sig = view.getUint32(offset, true);
+      if (sig !== 0x04034b50) break; // Local file header signature
+      const compMethod = view.getUint16(offset + 8, true);
+      const compSize = view.getUint32(offset + 18, true);
+      const nameLen = view.getUint16(offset + 26, true);
+      const extraLen = view.getUint16(offset + 28, true);
+      const fileName = decoder.decode(bytes.subarray(offset + 30, offset + 30 + nameLen));
+      const dataStart = offset + 30 + nameLen + extraLen;
+      const dataSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+      if (fileName === "word/document.xml") {
+        let xmlText = "";
+        if (compMethod === 0) {
+          xmlText = decoder.decode(dataSlice);
+        } else if (compMethod === 8 && typeof DecompressionStream !== "undefined") {
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(dataSlice);
+          writer.close();
+          const outBuf = await new Response(ds.readable).arrayBuffer();
+          xmlText = decoder.decode(outBuf);
+        } else {
+          throw new Error("此瀏覽器不支援內建離線解壓縮，請改存為 .txt / .csv 匯入");
+        }
+        const xmlDoc = new DOMParser().parseFromString(xmlText, "application/xml");
+        const pNodes = Array.from(xmlDoc.getElementsByTagNameNS("*", "p"));
+        return pNodes.map(p =>
+          Array.from(p.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim()
+        ).filter(Boolean).join("\n");
+      }
+      offset = dataStart + compSize;
+    }
+    throw new Error("無法於 .docx 檔案內找到 word/document.xml 內容");
+  }
+
+  function parseReportTextToBundle(rawText, year, reportId, reportTitle, topic) {
+    const lines = rawText.split(/\r?\n/).map(s => s.replace(/\s+/g, " ").trim()).filter(s => s.length >= 12);
+    const findings = [];
+    let seq = 1;
+
+    lines.forEach(ln => {
+      if (seq > 24) return;
+      const metrics = ln.match(/\d+(?:\.\d+)?%|\d{1,3}(?:,\d{3})*\s*人(?:次)?|OR\s*[=＝]\s*\d+(?:\.\d+)?/g) || [];
+      const hasActionKw = /(建議|應|新闢|新設|移撥|調升|強化|開放|啟動|鎖定|增訂|復辦|媒合)/.test(ln);
+      const matched = [];
+      const seen = new Set();
+      DEPT_LOOKUP_LIST.forEach(item => {
+        if (ln.includes(item.kw) && !seen.has(item.dept)) {
+          seen.add(item.dept);
+          matched.push(item);
+        }
+      });
+
+      if (metrics.length === 0 && !(matched.length > 0 && hasActionKw)) return;
+
+      const splitIdx = ln.search(/[；;。]|(?=建議|應優先|擬請)/);
+      const issuePart = splitIdx > 6 ? ln.slice(0, splitIdx).trim() : ln.slice(0, 95);
+      const actionPart = splitIdx > 6 && ln.slice(splitIdx + 1).trim().length >= 6
+        ? ln.slice(splitIdx + 1).replace(/^[；;。]+/, "").trim()
+        : `依 ${year} 學年度 IR 專責報告診斷結論，提請院系滾動修正招生與保學輔導配套`;
+
+      const targets = matched.length > 0 ? matched.slice(0, 2) : [{ dept: "全校跨院系共通", college: "全校跨院專班" }];
+      targets.forEach(t => {
+        findings.push({
+          finding_id: `${reportId}-F${String(seq).padStart(2, "0")}`,
+          report_id: reportId,
+          academic_year: String(year),
+          report_title: reportTitle,
+          category: topic,
+          college: t.college,
+          dept: t.dept,
+          evidence_metric: metrics.slice(0, 3).join("｜") || "質性與制度檢核",
+          issue_summary: issuePart.slice(0, 110),
+          recommended_action: actionPart.slice(0, 110),
+          suggested_milestone: inferMilestoneFromText(ln),
+          severity: /(缺位|流失|棄考|退學|紅燈|未預警|減半)/.test(ln) ? "high" : "medium",
+        });
+        seq += 1;
+      });
+    });
+
+    return {
+      report_meta: {
+        report_id: reportId,
+        academic_year: String(year),
+        title: reportTitle,
+        topic,
+        published_date: new Date().toISOString().slice(0, 10),
+        cohort_scope: `${Number(year) - 4}–${year} 學年度世代滾動追蹤`,
+        author_unit: "研發與永續發展處 校務研究與永續發展中心",
+        findings_count: findings.length,
+        summary: findings[0] ? findings[0].issue_summary : "年度專責招生 IR 診斷報告匯入建檔",
+      },
+      findings,
+    };
+  }
+
+  function parseCsvToBundle(csvText, year, reportId, reportTitle, topic) {
+    const clean = csvText.replace(/^\uFEFF/, "").trim();
+    const lines = clean.split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return { report_meta: null, findings: [] };
+
+    const splitCsvLine = line => {
+      const out = [];
+      let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === "," && !inQ) {
+          out.push(cur.trim()); cur = "";
+        } else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    };
+
+    const headers = splitCsvLine(lines[0]);
+    const idxOf = candidates => headers.findIndex(h => candidates.some(c => h.toLowerCase().includes(c)));
+    const iDept = idxOf(["系科", "dept", "單位"]);
+    const iCol = idxOf(["學院", "college"]);
+    const iMetric = idxOf(["指標", "數據", "metric"]);
+    const iIssue = idxOf(["問題", "診斷", "發現", "issue"]);
+    const iAction = idxOf(["對策", "建議", "行動", "action"]);
+    const iMile = idxOf(["節點", "月份", "milestone"]);
+
+    const findings = lines.slice(1).map((ln, idx) => {
+      const cols = splitCsvLine(ln);
+      const deptRaw = (iDept >= 0 ? cols[iDept] : cols[0]) || "全校跨院系共通";
+      const resolved = resolveDeptCode(deptRaw);
+      const issueStr = (iIssue >= 0 ? cols[iIssue] : cols[1]) || "";
+      return {
+        finding_id: `${reportId}-F${String(idx + 1).padStart(2, "0")}`,
+        report_id: reportId,
+        academic_year: String(year),
+        report_title: reportTitle,
+        category: topic,
+        college: (iCol >= 0 && cols[iCol]) ? cols[iCol] : resolved.college,
+        dept: resolved.canon,
+        evidence_metric: (iMetric >= 0 && cols[iMetric]) ? cols[iMetric] : "CSV批次指標",
+        issue_summary: issueStr,
+        recommended_action: (iAction >= 0 && cols[iAction]) ? cols[iAction] : "依報告建議辦理",
+        suggested_milestone: (iMile >= 0 && cols[iMile]) ? cols[iMile] : inferMilestoneFromText(issueStr),
+        severity: "high",
+      };
+    }).filter(f => f.issue_summary);
+
+    return {
+      report_meta: {
+        report_id: reportId,
+        academic_year: String(year),
+        title: reportTitle,
+        topic,
+        published_date: new Date().toISOString().slice(0, 10),
+        cohort_scope: `${year} 學年度 CSV 結構化匯入`,
+        author_unit: "校務研究與永續發展中心",
+        findings_count: findings.length,
+        summary: `共匯入 ${findings.length} 筆院系診斷發現`,
+      },
+      findings,
+    };
+  }
+
+  function createTicketFromFinding(finding) {
+    // 檢查是否已轉立過診斷單
+    const existing = state.tickets.find(t => t.finding_id === finding.finding_id);
+    if (existing) return existing;
+
+    const resolved = resolveDeptCode(finding.dept);
+    const sameYrCount = state.tickets.filter(t => String(t.academic_year || "115") === String(finding.academic_year)).length + 1;
+    const ticketNo = `IR-${finding.academic_year}-${resolved.code}-${String(sameYrCount).padStart(2, "0")}`;
+    const newTicket = {
+      ticket_no: ticketNo,
+      academic_year: String(finding.academic_year),
+      source_report_id: finding.report_id,
+      finding_id: finding.finding_id,
+      evidence_metric: finding.evidence_metric,
+      college: finding.college || resolved.college,
+      dept: finding.dept,
+      milestone: finding.suggested_milestone || "10月名額流用",
+      issue: finding.issue_summary,
+      action: finding.recommended_action,
+      owner: finding.dept.includes("國際") ? "國際長" : `${finding.dept}主任`,
+      status: "待院系確認",
+      priority: finding.severity || "high",
+    };
+    state.tickets.unshift(newTicket);
+    return newTicket;
+  }
+
+  function showImportPreview(bundle) {
+    const panel = document.getElementById("import-preview-panel");
+    const titleEl = document.getElementById("preview-summary-title");
+    const listEl = document.getElementById("preview-findings-list");
+    const statusLbl = document.getElementById("lbl-import-status");
+
+    if (!bundle || !bundle.report_meta || !bundle.findings || bundle.findings.length === 0) {
+      panel.classList.remove("open");
+      statusLbl.textContent = "⚠️ 未偵測到足夠的量化數據或院系建議段落，請確認內容或套用範例格式。";
+      return;
+    }
+
+    state.pendingImportBundle = bundle;
+    titleEl.textContent = `✅ 解析成功：${bundle.report_meta.academic_year}學年《${bundle.report_meta.title}》共擷取 ${bundle.findings.length} 筆診斷發現`;
+    listEl.innerHTML = bundle.findings.map(f => `
+      <div style="padding:5px 6px;border-bottom:1px dashed var(--border-strong);">
+        <span class="badge badge-blue">${esc(f.dept)}</span>
+        <span style="font-family:var(--font-mono);font-weight:700;color:var(--brand-primary);">${esc(f.evidence_metric)}</span>
+        — ${esc(f.issue_summary)}
+      </div>
+    `).join("");
+    statusLbl.textContent = `已準備入庫：報告編號 ${bundle.report_meta.report_id}`;
+    panel.classList.add("open");
+  }
+
+  function commitPendingImport() {
+    const bundle = state.pendingImportBundle;
+    if (!bundle || !bundle.report_meta) return 0;
+
+    // 若同 report_id 已存在則先覆蓋更新
+    state.reports = [
+      bundle.report_meta,
+      ...state.reports.filter(r => r.report_id !== bundle.report_meta.report_id)
+    ];
+    state.findings = [
+      ...bundle.findings,
+      ...state.findings.filter(f => f.report_id !== bundle.report_meta.report_id)
+    ];
+
+    const autoTicket = document.getElementById("chk-auto-ticket-on-import").checked;
+    let createdTickets = 0;
+    if (autoTicket) {
+      bundle.findings.slice().reverse().forEach(f => {
+        createTicketFromFinding(f);
+        createdTickets += 1;
+      });
+    }
+
+    state.pendingImportBundle = null;
+    document.getElementById("import-preview-panel").classList.remove("open");
+    document.getElementById("txt-report-paste").value = "";
+    document.getElementById("lbl-import-status").textContent =
+      `🎉 已寫入報告資料庫（新增 ${bundle.findings.length} 筆診斷發現${autoTicket ? `、自動派發 ${createdTickets} 張單系診斷單` : ""}）！`;
+
+    // 自動切至最新匯入學年度方便檢視
+    state.dbYearFilter = "ALL";
+    state.ticketYearFilter = "ALL";
+    savePersistedDb();
+    renderWorkflowModule();
+    return createdTickets;
+  }
+
   function renderWorkflowModule() {
     const wf = DATA.annual_workflow;
     const ctx = findSelectedContext();
 
-    // 5 大時間節點閉環時間軸
+    // 更新資料庫統計徽章與學年度下拉選單
+    const allYears = Array.from(new Set([
+      ...state.reports.map(r => String(r.academic_year)),
+      ...state.tickets.map(t => String(t.academic_year || "115"))
+    ])).sort((a, b) => Number(b) - Number(a));
+
+    const dbBadge = document.getElementById("badge-db-summary");
+    if (dbBadge) {
+      dbBadge.textContent = `已歸檔 ${state.reports.length} 份年度報告 ｜ ${state.findings.length} 筆診斷發現 ｜ ${state.tickets.length} 張單系診斷單`;
+    }
+
+    const dbYearSel = document.getElementById("sel-db-year");
+    if (dbYearSel) {
+      dbYearSel.innerHTML = `<option value="ALL">全部學年度 (${state.reports.length}份)</option>` +
+        allYears.map(y => `<option value="${esc(y)}">${esc(y)} 學年度</option>`).join("");
+      dbYearSel.value = allYears.includes(state.dbYearFilter) ? state.dbYearFilter : "ALL";
+    }
+
+    const ticketYearSel = document.getElementById("sel-ticket-year-filter");
+    if (ticketYearSel) {
+      ticketYearSel.innerHTML = `<option value="ALL">全部學年度診斷單 (${state.tickets.length}張)</option>` +
+        allYears.map(y => `<option value="${esc(y)}">${esc(y)} 學年度診斷單</option>`).join("");
+      ticketYearSel.value = allYears.includes(state.ticketYearFilter) ? state.ticketYearFilter : "ALL";
+    }
+
+    const repFilterSel = document.getElementById("sel-finding-report-filter");
+    if (repFilterSel) {
+      repFilterSel.innerHTML = `<option value="ALL">全部來源專責報告 (${state.findings.length}筆發現)</option>` +
+        state.reports.map(r => `<option value="${esc(r.report_id)}">[${esc(r.academic_year)}學年] ${esc(r.report_id)}｜${esc(r.title.slice(0, 22))}...</option>`).join("");
+      repFilterSel.value = state.reports.some(r => r.report_id === state.findingReportFilter) ? state.findingReportFilter : "ALL";
+    }
+
+    // 1. 渲染歷年已建檔 IR 專責招生報告清冊
+    const visibleReports = state.dbYearFilter === "ALL"
+      ? state.reports
+      : state.reports.filter(r => String(r.academic_year) === state.dbYearFilter);
+
+    document.getElementById("tbody-annual-reports").innerHTML = visibleReports.map(r => {
+      const fCount = state.findings.filter(f => f.report_id === r.report_id).length;
+      const isSelected = state.findingReportFilter === r.report_id;
+      return `
+        <tr style="${isSelected ? "background:var(--brand-primary-light);" : ""}">
+          <td>
+            <span class="badge badge-blue">${esc(r.academic_year)}學年</span>
+            <div style="font-family:var(--font-mono);font-size:12px;font-weight:700;margin-top:3px;">${esc(r.report_id)}</div>
+          </td>
+          <td>
+            <strong>${esc(r.title)}</strong>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${esc(r.topic)} ｜ ${esc(r.cohort_scope || "")}</div>
+          </td>
+          <td class="num"><span class="badge badge-green">${fCount} 筆發現</span></td>
+          <td>
+            <button class="btn" style="padding:3px 8px;font-size:11.5px;" data-filter-rpt="${esc(r.report_id)}">
+              ${isSelected ? "✓ 檢視中(點此顯示全部)" : "🔎 檢視發現"}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    document.querySelectorAll("[data-filter-rpt]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const rid = btn.getAttribute("data-filter-rpt");
+        state.findingReportFilter = state.findingReportFilter === rid ? "ALL" : rid;
+        renderWorkflowModule();
+        document.getElementById("findings-db-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    // 2. 渲染「年度 IR 報告診斷發現資料庫」（關聯母庫，支援頂部院系鑽取！）
+    const visibleFindings = state.findings.filter(f => {
+      const matchYr = state.dbYearFilter === "ALL" || String(f.academic_year) === state.dbYearFilter;
+      const matchRpt = state.findingReportFilter === "ALL" || f.report_id === state.findingReportFilter;
+      const matchDept = state.deptId !== "ALL" && ctx.dept
+        ? (f.dept === ctx.dept.dept_name || f.dept.includes(ctx.dept.short_name) || f.dept.includes("全校"))
+        : state.collegeId !== "ALL" && ctx.college
+          ? (f.college === ctx.college.college_name || f.college.includes("全校"))
+          : true;
+      return matchYr && matchRpt && matchDept;
+    });
+
+    document.getElementById("tbody-report-findings").innerHTML = visibleFindings.map(f => {
+      const linkedTicket = state.tickets.find(t => t.finding_id === f.finding_id);
+      const checked = state.selectedFindingIds.has(f.finding_id);
+      return `
+        <tr id="finding-row-${esc(f.finding_id)}">
+          <td>
+            <input type="checkbox" data-finding-chk="${esc(f.finding_id)}" ${checked ? "checked" : ""} ${linkedTicket ? "disabled" : ""} />
+          </td>
+          <td>
+            <div style="font-family:var(--font-mono);font-size:12px;font-weight:700;">${esc(f.finding_id)}</div>
+            <span class="badge badge-blue" style="margin-top:2px;">${esc(f.academic_year)}學年・${esc(f.report_id)}</span>
+          </td>
+          <td>
+            <strong>${esc(f.dept)}</strong>
+            <div style="font-size:11px;color:var(--text-muted)">${esc(f.college)}</div>
+          </td>
+          <td><span class="badge ${f.severity === "high" ? "badge-red" : "badge-orange"}" style="white-space:normal;text-align:left;">${esc(f.evidence_metric)}</span></td>
+          <td style="font-size:12.5px;max-width:410px;">
+            <div><strong>問題：</strong>${esc(f.issue_summary)}</div>
+            <div style="color:var(--brand-primary);margin-top:2px;"><strong>對策：</strong>${esc(f.recommended_action)}</div>
+          </td>
+          <td>
+            ${linkedTicket
+              ? `<span class="badge badge-green">✓ 已轉單 ${esc(linkedTicket.ticket_no)}</span>`
+              : `<button class="btn btn-primary" style="padding:3px 9px;font-size:11.5px;" data-single-spawn="${esc(f.finding_id)}">➕ 轉立診斷單</button>`
+            }
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    document.querySelectorAll("[data-finding-chk]").forEach(chk => {
+      chk.addEventListener("change", () => {
+        const fid = chk.getAttribute("data-finding-chk");
+        if (chk.checked) state.selectedFindingIds.add(fid);
+        else state.selectedFindingIds.delete(fid);
+      });
+    });
+
+    document.querySelectorAll("[data-single-spawn]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const fid = btn.getAttribute("data-single-spawn");
+        const targetF = state.findings.find(x => x.finding_id === fid);
+        if (targetF) {
+          createTicketFromFinding(targetF);
+          savePersistedDb();
+          renderWorkflowModule();
+        }
+      });
+    });
+
+    // 更新「從報告資料庫選取發現自動帶入」下拉選單
+    const fromDbSel = document.getElementById("sel-ticket-from-db");
+    if (fromDbSel) {
+      fromDbSel.innerHTML = `<option value="">— 手動輸入，或點此從歷年 IR 專責報告資料庫（共 ${state.findings.length} 筆）選取自動帶入 —</option>` +
+        state.findings.map(f =>
+          `<option value="${esc(f.finding_id)}">[${esc(f.academic_year)}學年｜${esc(f.report_id)}] ${esc(f.dept)} — ${esc(f.issue_summary.slice(0, 38))}...</option>`
+        ).join("");
+    }
+
+    // 3. 渲染單系 IR 診斷單號追蹤表（支援跨學年過濾 + 來源專責報告溯源 + 狀態即時切換）
+    const STATUS_OPTIONS = ["待院系確認", "執行追蹤中", "提送招委會", "已核定排程", "學期中預警", "派工執行中", "紅燈列管", "已結案見效"];
+    const filteredTickets = state.tickets.filter(t => {
+      const matchYr = state.ticketYearFilter === "ALL" || String(t.academic_year || "115") === state.ticketYearFilter;
+      const matchDept = state.deptId !== "ALL" && ctx.dept
+        ? (t.dept.includes(ctx.dept.short_name) || t.dept === ctx.dept.dept_name)
+        : state.collegeId !== "ALL" && ctx.college
+          ? t.college === ctx.college.college_name
+          : true;
+      return matchYr && matchDept;
+    });
+
+    document.getElementById("tbody-tickets").innerHTML = filteredTickets.map(t => {
+      const yr = t.academic_year || "115";
+      const srcRpt = t.source_report_id || "院系提案";
+      return `
+        <tr>
+          <td style="font-family:var(--font-mono);font-weight:700;">${esc(t.ticket_no)}</td>
+          <td>
+            <span class="source-trace-pill" data-trace-rpt="${esc(srcRpt)}" data-trace-fid="${esc(t.finding_id || "")}" title="點擊反查來源年度 IR 專責報告診斷條目">
+              📄 ${esc(yr)}學年｜${esc(srcRpt)}
+            </span>
+          </td>
+          <td><strong>${esc(t.dept)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(t.college)}</div></td>
+          <td><span class="badge badge-blue">${esc(t.milestone)}</span></td>
+          <td style="font-size:12.5px;">
+            ${t.evidence_metric ? `<div style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--status-red);margin-bottom:2px;">📊 ${esc(t.evidence_metric)}</div>` : ""}
+            ${esc(t.issue)}
+          </td>
+          <td style="font-size:12.5px;">${esc(t.action)}</td>
+          <td>
+            <select data-ticket-status="${esc(t.ticket_no)}" style="font-size:12px;padding:3px 6px;font-weight:700;">
+              ${STATUS_OPTIONS.map(st => `<option value="${esc(st)}" ${t.status === st ? "selected" : ""}>${esc(st)}</option>`).join("")}
+            </select>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    // 點擊診斷單之來源報告標籤 -> 自動反向篩選並捲動高亮上方報告發現資料庫！
+    document.querySelectorAll("[data-trace-rpt]").forEach(pill => {
+      pill.addEventListener("click", () => {
+        const rid = pill.getAttribute("data-trace-rpt");
+        const fid = pill.getAttribute("data-trace-fid");
+        if (state.reports.some(r => r.report_id === rid)) {
+          state.findingReportFilter = rid;
+          renderWorkflowModule();
+          const row = fid ? document.getElementById(`finding-row-${fid}`) : document.getElementById("findings-db-card");
+          if (row) {
+            row.scrollIntoView({ behavior: "smooth", block: "center" });
+            row.classList.add("demo-row-highlight");
+            setTimeout(() => row.classList.remove("demo-row-highlight"), 2200);
+          }
+        }
+      });
+    });
+
+    // 變更單系診斷單追蹤狀態 -> 即時持久化儲存
+    document.querySelectorAll("[data-ticket-status]").forEach(sel => {
+      sel.addEventListener("change", () => {
+        const tno = sel.getAttribute("data-ticket-status");
+        const target = state.tickets.find(x => x.ticket_no === tno);
+        if (target) {
+          target.status = sel.value;
+          savePersistedDb();
+        }
+      });
+    });
+
+    // 4. 5 大時間節點閉環時間軸
     document.getElementById("workflow-timeline").innerHTML = wf.milestones.map(m => `
       <div class="timeline-node">
         <div class="timeline-month">${esc(m.month)}｜${esc(m.owner)}</div>
@@ -979,25 +1604,7 @@
       </div>
     `).join("");
 
-    // 單系 IR 診斷單號追蹤表（隨上方院系鑽取自動過濾）
-    const filteredTickets = state.deptId !== "ALL" && ctx.dept
-      ? state.tickets.filter(t => t.dept.includes(ctx.dept.short_name) || t.dept === ctx.dept.dept_name)
-      : state.collegeId !== "ALL" && ctx.college
-        ? state.tickets.filter(t => t.college === ctx.college.college_name)
-        : state.tickets;
-
-    document.getElementById("tbody-tickets").innerHTML = filteredTickets.map(t => `
-      <tr>
-        <td style="font-family:var(--font-mono);font-weight:700;">${esc(t.ticket_no)}</td>
-        <td><strong>${esc(t.dept)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(t.college)}</div></td>
-        <td><span class="badge badge-blue">${esc(t.milestone)}</span></td>
-        <td style="font-size:12.5px;">${esc(t.issue)}</td>
-        <td style="font-size:12.5px;">${esc(t.action)}</td>
-        <td><span class="badge ${t.priority === "high" ? "badge-red" : "badge-yellow"}">${esc(t.status)}</span></td>
-      </tr>
-    `).join("");
-
-    // 暑期認養教師 -> 大一導師數位交接單（去識別化雜湊示範）
+    // 5. 暑期認養教師 -> 大一導師數位交接單
     document.getElementById("tbody-handover").innerHTML = wf.handover_demo_cases.map(h => `
       <tr>
         <td style="font-family:var(--font-mono);font-size:12px;">${esc(h.hash_id)}</td>
@@ -1009,42 +1616,267 @@
       </tr>
     `).join("");
 
-    // 新增單系 IR 診斷單互動表單
-    const addBtn = document.getElementById("btn-add-ticket");
-    if (addBtn && !addBtn.dataset.bound) {
-      addBtn.dataset.bound = "1";
-      addBtn.addEventListener("click", () => {
-        const deptVal = document.getElementById("inp-ticket-dept").value.trim() || "護理系";
-        const issueVal = document.getElementById("inp-ticket-issue").value.trim();
-        const actionVal = document.getElementById("inp-ticket-action").value.trim();
-        if (!issueVal || !actionVal) return;
-        const seq = String(state.tickets.length + 1).padStart(2, "0");
-        state.tickets.unshift({
-          ticket_no: `IR-115-NEW-${seq}`,
-          college: ctx.college ? ctx.college.college_name : "院系協作提案",
-          dept: deptVal,
-          milestone: "12/07座談提案",
-          issue: issueVal,
-          action: actionVal,
-          owner: `${deptVal}主任`,
-          status: "新立案追蹤",
-          priority: "high"
-        });
-        document.getElementById("inp-ticket-issue").value = "";
-        document.getElementById("inp-ticket-action").value = "";
-        renderWorkflowModule();
-      });
+    bindReportImportAndTicketEvents(ctx);
+    renderFormulaDictionary();
+  }
 
-      document.getElementById("btn-export-tickets-csv").addEventListener("click", () => {
-        exportCsvWithBom(
-          "輔英科大_單系IR診斷單號追蹤總表.csv",
-          ["診斷單號", "學院", "系科", "回饋節點", "IR數據問題診斷", "改善派工對策", "權責主管", "狀態"],
-          state.tickets.map(t => [t.ticket_no, t.college, t.dept, t.milestone, t.issue, t.action, t.owner, t.status])
-        );
-      });
+  function bindReportImportAndTicketEvents(ctx) {
+    const hub = document.getElementById("report-import-hub");
+    if (!hub || hub.dataset.bound) return;
+    hub.dataset.bound = "1";
+
+    const yearInp = document.getElementById("inp-rpt-year");
+    const idInp = document.getElementById("inp-rpt-id");
+    const titleInp = document.getElementById("inp-rpt-title");
+    const topicInp = document.getElementById("inp-rpt-topic");
+    const pasteArea = document.getElementById("txt-report-paste");
+    const dropzone = document.getElementById("dropzone-ir-report");
+    const fileInp = document.getElementById("file-ir-report");
+
+    yearInp.addEventListener("change", () => {
+      const y = yearInp.value;
+      const nextIdx = state.reports.filter(r => String(r.academic_year) === String(y)).length + 1;
+      idInp.value = `RPT-${y}-${String(nextIdx).padStart(2, "0")}`;
+    });
+
+    // 載入 116 學年度專責報告範例
+    document.getElementById("btn-load-116-sample").addEventListener("click", () => {
+      const sample = initialReportDb.sample_116_import;
+      if (!sample) return;
+      yearInp.value = sample.report_meta.academic_year;
+      idInp.value = sample.report_meta.report_id;
+      titleInp.value = sample.report_meta.title;
+      pasteArea.value = sample.findings.map(f =>
+        `【${f.dept}】(${f.evidence_metric}) ${f.issue_summary}；建議${f.recommended_action}。`
+      ).join("\n");
+      showImportPreview(JSON.parse(JSON.stringify(sample)));
+    });
+
+    // 下載標準 CSV 報告匯入範本
+    document.getElementById("btn-download-report-tpl").addEventListener("click", () => {
+      exportCsvWithBom(
+        "輔英科大_年度IR專責招生報告匯入範本.csv",
+        ["學院", "系科", "實證數據指標", "IR數據診斷問題", "建議改善對策", "建議派工節點"],
+        [
+          ["醫學與健康學院", "保健營養系", "116申請報名64人次・註冊率93.3%", "首年新闢普高申請報名達4.2倍，惟二階撞期流失22%", "117擴編申請名額至22名並增設週六彈性面試", "10月名額流用"],
+          ["護理學院", "護理系", "五專完免註冊142人・專四實習留存88.9%", "專四臨床實習跨區適應壓力需強化支持", "全面落實臨床實習雙導師制(600元)與OSCA先修微學分", "9月智慧預警"],
+        ]
+      );
+    });
+
+    // 拖放與選取檔案解析 (.docx / .csv / .json / .md / .txt)
+    async function handleUploadedFile(file) {
+      if (!file) return;
+      const ext = file.name.split(".").pop().toLowerCase();
+      if (!titleInp.value.trim()) {
+        titleInp.value = file.name.replace(/\.[^.]+$/, "");
+      }
+      const rYear = yearInp.value;
+      const rId = idInp.value.trim() || `RPT-${rYear}-01`;
+      const rTitle = titleInp.value.trim() || `${rYear}學年度IR專責招生診斷報告`;
+      const rTopic = topicInp.value;
+
+      try {
+        if (ext === "json") {
+          const obj = JSON.parse(await file.text());
+          if (Array.isArray(obj.reports) && Array.isArray(obj.findings) && Array.isArray(obj.tickets)) {
+            state.reports = obj.reports;
+            state.findings = obj.findings;
+            state.tickets = obj.tickets;
+            savePersistedDb();
+            renderWorkflowModule();
+            document.getElementById("lbl-import-status").textContent = "✅ 已完整還原報告暨診斷單 JSON 資料庫備份！";
+            return;
+          }
+          if (obj.report_meta && Array.isArray(obj.findings)) {
+            showImportPreview(obj);
+            return;
+          }
+        } else if (ext === "csv") {
+          const bundle = parseCsvToBundle(await file.text(), rYear, rId, rTitle, rTopic);
+          showImportPreview(bundle);
+          return;
+        } else if (ext === "docx") {
+          const text = await extractDocxTextInBrowser(await file.arrayBuffer());
+          pasteArea.value = text.slice(0, 2500);
+          showImportPreview(parseReportTextToBundle(text, rYear, rId, rTitle, rTopic));
+          return;
+        } else {
+          const text = await file.text();
+          pasteArea.value = text.slice(0, 2500);
+          showImportPreview(parseReportTextToBundle(text, rYear, rId, rTitle, rTopic));
+          return;
+        }
+      } catch (err) {
+        document.getElementById("lbl-import-status").textContent = `⚠️ 檔案解析失敗：${err.message || err}`;
+      }
     }
 
-    renderFormulaDictionary();
+    dropzone.addEventListener("click", () => fileInp.click());
+    fileInp.addEventListener("change", () => {
+      if (fileInp.files && fileInp.files[0]) handleUploadedFile(fileInp.files[0]);
+    });
+    dropzone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleUploadedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // 解析貼上文字按鈕
+    document.getElementById("btn-parse-report").addEventListener("click", () => {
+      const raw = pasteArea.value.trim();
+      if (!raw) {
+        document.getElementById("lbl-import-status").textContent = "請先選取報告檔案、貼上報告段落，或點擊「🧪 載入 116 學年報告範例」！";
+        return;
+      }
+      const rYear = yearInp.value;
+      const rId = idInp.value.trim() || `RPT-${rYear}-01`;
+      const rTitle = titleInp.value.trim() || `${rYear}學年度IR專責招生診斷報告`;
+      showImportPreview(parseReportTextToBundle(raw, rYear, rId, rTitle, topicInp.value));
+    });
+
+    // 確認寫入報告資料庫
+    document.getElementById("btn-commit-import").addEventListener("click", () => {
+      commitPendingImport();
+    });
+
+    // 資料庫篩選與匯出／還原
+    document.getElementById("sel-db-year").addEventListener("change", e => {
+      state.dbYearFilter = e.target.value;
+      renderWorkflowModule();
+    });
+    document.getElementById("sel-finding-report-filter").addEventListener("change", e => {
+      state.findingReportFilter = e.target.value;
+      renderWorkflowModule();
+    });
+    document.getElementById("sel-ticket-year-filter").addEventListener("change", e => {
+      state.ticketYearFilter = e.target.value;
+      renderWorkflowModule();
+    });
+
+    document.getElementById("chk-all-findings").addEventListener("change", e => {
+      const checked = e.target.checked;
+      document.querySelectorAll("[data-finding-chk]").forEach(chk => {
+        if (!chk.disabled) {
+          chk.checked = checked;
+          const fid = chk.getAttribute("data-finding-chk");
+          if (checked) state.selectedFindingIds.add(fid);
+          else state.selectedFindingIds.delete(fid);
+        }
+      });
+    });
+
+    document.getElementById("btn-batch-create-tickets").addEventListener("click", () => {
+      if (state.selectedFindingIds.size === 0) return;
+      state.findings.forEach(f => {
+        if (state.selectedFindingIds.has(f.finding_id)) {
+          createTicketFromFinding(f);
+        }
+      });
+      state.selectedFindingIds.clear();
+      savePersistedDb();
+      renderWorkflowModule();
+      document.getElementById("ticket-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    document.getElementById("btn-export-db-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({
+        exported_at: new Date().toISOString(),
+        reports: state.reports,
+        findings: state.findings,
+        tickets: state.tickets,
+      }, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "輔英科大_歷年IR專責報告暨單系診斷單資料庫.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btn-reset-db").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY_DB); } catch (_) {}
+      state.reports = JSON.parse(JSON.stringify(initialReportDb.reports || []));
+      state.findings = JSON.parse(JSON.stringify(initialReportDb.findings || []));
+      state.tickets = JSON.parse(JSON.stringify(DATA.annual_workflow.diagnostic_tickets || []));
+      state.dbYearFilter = "ALL";
+      state.findingReportFilter = "ALL";
+      state.ticketYearFilter = "ALL";
+      state.selectedFindingIds.clear();
+      renderWorkflowModule();
+    });
+
+    // 從「年度報告資料庫」下拉選單自動帶入單系診斷單表單
+    document.getElementById("sel-ticket-from-db").addEventListener("change", e => {
+      const fid = e.target.value;
+      const found = state.findings.find(x => x.finding_id === fid);
+      if (!found) {
+        state.selectedDbFindingForForm = null;
+        return;
+      }
+      state.selectedDbFindingForForm = found;
+      document.getElementById("inp-ticket-dept").value = found.dept;
+      document.getElementById("inp-ticket-metric").value = found.evidence_metric;
+      document.getElementById("inp-ticket-issue").value = found.issue_summary;
+      document.getElementById("inp-ticket-action").value = found.recommended_action;
+    });
+
+    // 新增單系 IR 診斷單（綁定來源報告溯源欄位）
+    document.getElementById("btn-add-ticket").addEventListener("click", () => {
+      const deptVal = document.getElementById("inp-ticket-dept").value.trim() || "護理系";
+      const metricVal = document.getElementById("inp-ticket-metric").value.trim();
+      const issueVal = document.getElementById("inp-ticket-issue").value.trim();
+      const actionVal = document.getElementById("inp-ticket-action").value.trim();
+      if (!issueVal || !actionVal) return;
+
+      const linkedF = state.selectedDbFindingForForm;
+      const resolved = resolveDeptCode(deptVal);
+      const yr = linkedF ? linkedF.academic_year : "115";
+      const seq = String(state.tickets.length + 1).padStart(2, "0");
+
+      state.tickets.unshift({
+        ticket_no: `IR-${yr}-${resolved.code}-${seq}`,
+        academic_year: yr,
+        source_report_id: linkedF ? linkedF.report_id : "MANUAL-115",
+        finding_id: linkedF ? linkedF.finding_id : "",
+        evidence_metric: metricVal || (linkedF ? linkedF.evidence_metric : "院系自提診斷"),
+        college: linkedF ? linkedF.college : (findSelectedContext().college ? findSelectedContext().college.college_name : resolved.college),
+        dept: deptVal,
+        milestone: linkedF ? linkedF.suggested_milestone : inferMilestoneFromText(issueVal + actionVal),
+        issue: issueVal,
+        action: actionVal,
+        owner: `${deptVal}主任`,
+        status: "新立案追蹤",
+        priority: "high"
+      });
+
+      state.selectedDbFindingForForm = null;
+      document.getElementById("inp-ticket-metric").value = "";
+      document.getElementById("inp-ticket-issue").value = "";
+      document.getElementById("inp-ticket-action").value = "";
+      savePersistedDb();
+      renderWorkflowModule();
+    });
+
+    document.getElementById("btn-export-tickets-csv").addEventListener("click", () => {
+      exportCsvWithBom(
+        "輔英科大_單系IR診斷單號追蹤總表(含來源報告溯源).csv",
+        ["診斷單號", "診斷學年度", "來源專責報告編號", "對應發現編號", "學院", "系科", "派工節點", "報告實證指標", "IR數據問題診斷", "改善派工對策", "權責主管", "狀態"],
+        state.tickets.map(t => [
+          t.ticket_no, t.academic_year || "115", t.source_report_id || "", t.finding_id || "",
+          t.college, t.dept, t.milestone, t.evidence_metric || "", t.issue, t.action, t.owner, t.status
+        ])
+      );
+    });
   }
 
   // 16 項核心公式與防呆演算法視覺字典（修復舊版未跳脫反斜線亂碼）
@@ -1205,7 +2037,7 @@
         m3: "▶ 動態示範本頁操作",
         m4: "▶ 動態示範滑桿試算",
         m5: "▶ 動態示範勾選連動",
-        m6: "▶ 動態示範立案派工"
+        m6: "▶ 動態示範報告匯入與派單"
       };
       btn.textContent = labels[key] || "▶ 動態示範本頁操作";
     });
@@ -1460,44 +2292,38 @@
         {
           pill: "m6-1",
           badge: "M6 動態示範｜步驟 1 / 3",
-          text: "① 檢視 4月・6月・8月・9月・10月 全學年五大時間節點自動化派工閉環...",
+          text: "① 點擊「🧪 載入 116 學年報告範例」，示範將新年度 IR 專責招生報告匯入並解析出結構化診斷條目...",
           run: () => {
-            const card = highlightCardAndPill("timeline-card", "m6-1");
-            moveVirtualCursorTo(card, "<strong>步驟 1：五大時間節點派工</strong><br/>一階48h認養 → 6月2.0倍備取 → 8月聯登72h電訪 → 9月智慧預警 → 10月名額流用");
+            highlightCardAndPill("report-import-hub", "m6-1");
+            const sampleBtn = document.getElementById("btn-load-116-sample");
+            moveVirtualCursorTo(sampleBtn, "<strong>步驟 1：匯入年度 IR 專責報告</strong><br/>支援 .docx / .csv / .json / .md 智慧擷取院系與數據指標！");
+            const t = setTimeout(() => sampleBtn.click(), 650);
+            activeDemoTimers.push(t);
           }
         },
         {
           pill: "m6-2",
           badge: "M6 動態示範｜步驟 2 / 3",
-          text: "② 自動填寫「保健營養系」IR 診斷需求並點擊「＋立案新增診斷單」，即時寫入追蹤表格首列！",
+          text: "② 點擊「💾 確認寫入年度 IR 專責報告資料庫」，自動歸檔報告並同步生成 116 學年度各系 IR 診斷單！",
           run: () => {
-            highlightCardAndPill("ticket-card", "m6-2");
-            const dInp = document.getElementById("inp-ticket-dept");
-            const iInp = document.getElementById("inp-ticket-issue");
-            const aInp = document.getElementById("inp-ticket-action");
-            const addBtn = document.getElementById("btn-add-ticket");
-            dInp.value = "保健營養系";
-            iInp.value = "111–115普高申請缺位(0名)，正備取放棄生流向嘉藥與弘光保營系";
-            aInp.value = "116移撥新闢15名普高申請名額，鎖定道明、屏女辦理實驗室體驗營";
-            moveVirtualCursorTo(addBtn, "<strong>步驟 2：現場立案新增單系 IR 診斷單</strong><br/>自動編列單號納入全學年管考追蹤！");
+            highlightCardAndPill("findings-db-card", "m6-2");
+            const commitBtn = document.getElementById("btn-commit-import");
+            moveVirtualCursorTo(commitBtn || document.getElementById("findings-db-card"), "<strong>步驟 2：入庫並自動轉立診斷單</strong><br/>報告發現直接成為單系 IR 診斷單之關聯母庫！");
             const t = setTimeout(() => {
-              if (!state.tickets.some(x => x.issue.includes("嘉藥與弘光保營系"))) {
-                addBtn.click();
-              }
-              const firstTr = document.querySelector("#tbody-tickets tr");
-              if (firstTr) firstTr.classList.add("demo-row-highlight");
-            }, 950);
+              if (state.pendingImportBundle) commitPendingImport();
+            }, 750);
             activeDemoTimers.push(t);
           }
         },
         {
           pill: "m6-3",
           badge: "M6 動態示範｜步驟 3 / 3",
-          text: "③ 可直接點擊「⬇ 匯出診斷單追蹤 CSV」或頂部「🖨 列印單系診斷單」完成座談會 L2 數據簽認！",
+          text: "③ 捲動至「單系 IR 診斷單號追蹤制」，檢視附帶「116學年｜RPT-116-PREVIEW」來源溯源標籤之新派工單！",
           run: () => {
-            const exportBtn = document.getElementById("btn-export-tickets-csv");
             highlightCardAndPill("ticket-card", "m6-3");
-            moveVirtualCursorTo(exportBtn, "<strong>步驟 3：匯出 UTF-8 BOM CSV 或列印簽認</strong><br/>Excel 直接開啟不亂碼，供各院系攜回系務會議追蹤！");
+            const firstTr = document.querySelector("#tbody-tickets tr");
+            if (firstTr) firstTr.classList.add("demo-row-highlight");
+            moveVirtualCursorTo(firstTr || document.getElementById("ticket-card"), "<strong>步驟 3：雙向溯源與跨年管考</strong><br/>點擊來源報告編號即可反查原始報告發現，並可匯出 JSON/CSV 備份！");
           }
         }
       ]
@@ -1613,10 +2439,10 @@
     },
     {
       tab: "tab-workflow",
-      targetId: "ticket-card",
+      targetId: "report-import-hub",
       demoKey: "m6",
-      title: "Step 7｜M6 全學年派工閉環、單系診斷單立案與列印／CSV 匯出",
-      desc: "對齊 4/6/8/9/10 月五大時間節點，可於現場輸入系科問題點擊「＋立案新增診斷單」，並點選右上角「⬇ 匯出 CSV」或「🖨 列印單系診斷單」完成 L2 院系簽認閉環！"
+      title: "Step 7｜M6 年度 IR 專責報告匯入口 × 診斷資料庫與單系派單閉環",
+      desc: "每年完成之 IR 專責招生報告（支援 .docx / .csv / .json / .md）可由此匯入歸檔，自動擷取院系與實證數據寫入「診斷發現資料庫」，並一鍵轉立具報告溯源編號之「單系 IR 診斷單」跨年追蹤！"
     }
   ];
 
@@ -1668,9 +2494,51 @@
     const modal = document.getElementById("guide-modal");
     const openGuideBtn = document.getElementById("btn-open-guide");
     const closeGuideBtn = document.getElementById("btn-close-guide");
+    const videoModal = document.getElementById("video-modal");
+    const openVideoBtn = document.getElementById("btn-open-video");
+    const closeVideoBtn = document.getElementById("btn-close-video");
+    const videoPlayer = document.getElementById("tutorial-video-player");
     const startTourBtn = document.getElementById("btn-start-tour");
     const guideLaunchTourBtn = document.getElementById("btn-guide-launch-tour");
     const stopDemoBtn = document.getElementById("btn-stop-live-demo");
+
+    function closeVideoModal() {
+      if (!videoModal) return;
+      videoModal.classList.remove("open");
+      if (videoPlayer && !videoPlayer.paused) videoPlayer.pause();
+    }
+
+    if (openVideoBtn && videoModal) {
+      openVideoBtn.addEventListener("click", () => {
+        stopLiveDemo();
+        renderTourStep(-1);
+        modal.classList.remove("open");
+        videoModal.classList.add("open");
+        if (videoPlayer) {
+          videoPlayer.play().catch(() => {});
+        }
+      });
+    }
+
+    if (closeVideoBtn) {
+      closeVideoBtn.addEventListener("click", closeVideoModal);
+    }
+
+    if (videoModal) {
+      videoModal.addEventListener("click", e => {
+        if (e.target === videoModal) closeVideoModal();
+      });
+    }
+
+    document.querySelectorAll("[data-video-seek]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sec = parseFloat(btn.getAttribute("data-video-seek") || "0");
+        if (videoPlayer && !isNaN(sec)) {
+          videoPlayer.currentTime = sec;
+          videoPlayer.play().catch(() => {});
+        }
+      });
+    });
 
     if (stopDemoBtn) {
       stopDemoBtn.addEventListener("click", () => stopLiveDemo());
@@ -1678,6 +2546,7 @@
 
     openGuideBtn.addEventListener("click", () => {
       stopLiveDemo();
+      closeVideoModal();
       renderTourStep(-1);
       modal.classList.add("open");
     });
@@ -1693,6 +2562,7 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
         modal.classList.remove("open");
+        closeVideoModal();
         renderTourStep(-1);
         stopLiveDemo();
       }

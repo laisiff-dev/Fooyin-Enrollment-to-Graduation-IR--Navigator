@@ -1,0 +1,95 @@
+{
+  "total_duration": 387.26,
+  "chapters": [
+    {
+      "scene_idx": 0,
+      "id": "01_intro",
+      "short_btn": "開場與導覽入口",
+      "chapter": "開場總覽｜雲地分流 SSOT 架構與四大導覽入口",
+      "start": 0.0,
+      "mmss": "00:00",
+      "end": 34.76
+    },
+    {
+      "scene_idx": 1,
+      "id": "02_drilldown",
+      "short_btn": "四層鑽取與分層鎖",
+      "chapter": "步驟一｜頂部四層鑽取控制列與強制學制分層鎖",
+      "start": 34.76,
+      "mmss": "00:34",
+      "end": 68.8
+    },
+    {
+      "scene_idx": 2,
+      "id": "03_m1_gis",
+      "short_btn": "M1 生源與 GIS 圖台",
+      "chapter": "步驟二｜M1 全學制生源消長與八縣市 GIS 圖台",
+      "start": 68.8,
+      "mmss": "01:08",
+      "end": 108.21
+    },
+    {
+      "scene_idx": 3,
+      "id": "04_m2_funnel",
+      "short_btn": "M2 漏斗・桑基與早鳥",
+      "chapter": "步驟三｜M2 四技五階漏斗、競校桑基圖與早鳥檢定",
+      "start": 108.21,
+      "mmss": "01:48",
+      "end": 147.29
+    },
+    {
+      "scene_idx": 4,
+      "id": "05_m3_retention",
+      "short_btn": "M3 穩定度與智慧預警",
+      "chapter": "步驟四｜M3 雙軌就學穩定度、四象限與三階段預警",
+      "start": 147.29,
+      "mmss": "02:27",
+      "end": 186.18
+    },
+    {
+      "scene_idx": 5,
+      "id": "06_m4_simulator",
+      "short_btn": "M4 名額模擬與國考就業",
+      "chapter": "步驟五｜M4 名額流用模擬器與畢業國考薪資實證",
+      "start": 186.18,
+      "mmss": "03:06",
+      "end": 227.06
+    },
+    {
+      "scene_idx": 6,
+      "id": "07_m5_regulation",
+      "short_btn": "M5 官網×雲端法規與KPI",
+      "chapter": "步驟六｜M5 雙來源法規查驗與表 2-10 最新校發 KPI",
+      "start": 227.06,
+      "mmss": "03:47",
+      "end": 274.04
+    },
+    {
+      "scene_idx": 7,
+      "id": "08_m6_import",
+      "short_btn": "M6 專責報告匯入口",
+      "chapter": "步驟七｜M6 年度 IR 專責報告匯入口與診斷發現母庫",
+      "start": 274.04,
+      "mmss": "04:34",
+      "end": 317.99
+    },
+    {
+      "scene_idx": 8,
+      "id": "09_m6_tickets",
+      "short_btn": "M6 診斷單溯源與派工",
+      "chapter": "步驟八｜M6 單系診斷單雙向溯源、全學年派工與匯出列印",
+      "start": 317.99,
+      "mmss": "05:17",
+      "end": 359.01
+    },
+    {
+      "scene_idx": 9,
+      "id": "10_outro",
+      "short_btn": "單頁演練與總結",
+      "chapter": "結語｜單頁虛擬游標自動演練與全週期校務治理閉環",
+      "start": 359.01,
+      "mmss": "05:59",
+      "end": 387.26
+    }
+  ]
+}

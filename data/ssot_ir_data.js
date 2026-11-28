@@ -9,7 +9,7 @@ window.FOOYIN_SSOT_DATA = {
     "k_anonymity_threshold": 3,
     "data_scope": "111–115學年度報部新生 11,498 人 × 四技報名 8,492 人次 × 三管道階段檔 41 份 9,043 人次 × 學籍歷程 106,777 筆 × S1 成績預警 9,070 人",
     "etl_audit": {
-      "verified_at": "2026-11-16T06:53:12+08:00",
+      "verified_at": "2026-11-28T22:42:21+08:00",
       "historical_anomalies_resolved": {
         "v1_complete_hs_stripped_records": 721,
         "v2_sports_channel_unified_records": 219,
@@ -2437,31 +2437,52 @@ window.FOOYIN_SSOT_DATA = {
     ],
     "alumni_135_extension_schema": {
       "enabled_preview": true,
-      "source_report": "畢業135年學生就業調查IR深度分析報告（預留串接接口）",
+      "source_report": "雲端硬碟《115年度畢業135年學生就業調查IR深度分析報告》(2026-11-14, N=6,480) ＆《各專業系科國家考試考照率與教學評量關聯IR報告》(2026-11-17)",
+      "school_summary_115": {
+        "yr1_employment_pct": 81.22,
+        "yr3_employment_pct": 98.84,
+        "yr5_employment_pct": 99.43,
+        "yr1_avg_salary_ntd": 45819,
+        "yr3_avg_salary_ntd": 48607,
+        "yr5_avg_salary_ntd": 61971,
+        "yr3_same_company_retention_pct": 89.81
+      },
       "metrics": [
         {
-          "channel": "日四技申請入學(普高)",
-          "license_pass_pct": 78.5,
-          "yr1_fulltime_pct": 91.2,
-          "yr3_median_salary_ntd": 44800
+          "channel": "四技護理系／普高申請主力",
+          "license_pass_pct": 83.18,
+          "yr1_fulltime_pct": 100.0,
+          "yr3_median_salary_ntd": 49972
         },
         {
-          "channel": "日二技申請入學",
-          "license_pass_pct": 86.4,
-          "yr1_fulltime_pct": 94.6,
-          "yr3_median_salary_ntd": 48500
+          "channel": "五專護理科（55.1%升二技→滿3年就業）",
+          "license_pass_pct": 82.28,
+          "yr1_fulltime_pct": 100.0,
+          "yr3_median_salary_ntd": 47695
         },
         {
-          "channel": "日五專完全/優先免試",
-          "license_pass_pct": 81.2,
-          "yr1_fulltime_pct": 92.0,
-          "yr3_median_salary_ntd": 45200
+          "channel": "助產與婦嬰健康照護系（日二技/四技）",
+          "license_pass_pct": 75.0,
+          "yr1_fulltime_pct": 100.0,
+          "yr3_median_salary_ntd": 61167
         },
         {
-          "channel": "日四技聯合登記分發",
-          "license_pass_pct": 62.1,
-          "yr1_fulltime_pct": 85.4,
-          "yr3_median_salary_ntd": 41200
+          "channel": "物理治療系（114國考超全國+15.2%）",
+          "license_pass_pct": 46.88,
+          "yr1_fulltime_pct": 83.33,
+          "yr3_median_salary_ntd": 46081
+        },
+        {
+          "channel": "職業安全衛生系（甲乙級職安證照98.8%）",
+          "license_pass_pct": 98.8,
+          "yr1_fulltime_pct": 100.0,
+          "yr3_median_salary_ntd": 51189
+        },
+        {
+          "channel": "醫學檢驗生物技術系科（滿3年100%就業）",
+          "license_pass_pct": 37.5,
+          "yr1_fulltime_pct": 91.46,
+          "yr3_median_salary_ntd": 57047
         }
       ]
     }
@@ -2483,13 +2504,64 @@ window.FOOYIN_SSOT_DATA = {
     }
   },
   "regulation_kpi_links": {
+    "provenance_registry": {
+      "last_synced_date": "2026-11-28",
+      "drive_folder_ir_reports": {
+        "name": "雲端硬碟／115完成IR議題（共13份定稿報告）",
+        "folder_id": "1E8Zn-Bp9srP773V6e5k4px6keK0Khmt9",
+        "verified_reports_count": 13
+      },
+      "drive_kpi_authoritative_sources": [
+        {
+          "doc_id": "1fb-8lWx_AgEJsXDXe0twt2DMMaWftrib",
+          "title": "★115-117學年度校務發展計畫書(定稿).docx（表1-3 學校基本資料、表2-10 六大主軸KPI總表）",
+          "updated_date": "2026-11-24"
+        },
+        {
+          "doc_id": "1Lm6c7b89aYEhgIzsr4LmWmXKJzcUqW0u",
+          "title": "116年度校務發展及年度經費支用計畫書（1123版）檢核修正對照表.docx（55+項跨表校正）",
+          "updated_date": "2026-11-25"
+        },
+        {
+          "doc_id": "1JxbbpW51EPVkKtIOgiEL1tjH-1MZfdGH2tctJ618dH4",
+          "title": "肆、研發與永續發展處115-117學年度發展計畫（表3-14～表3-16 量化指標）",
+          "updated_date": "2026-11-24"
+        },
+        {
+          "doc_id": "1Q7OVhqvJiLkXu3odvcp9j1zK4wc1kX7s7FADc1qC5TA",
+          "title": "115年11月高教深耕計畫管考會議紀錄（修訂版，列管29項指標PDCA與經費動支率）",
+          "updated_date": "2026-11-26"
+        },
+        {
+          "doc_id": "1HxqPHzixrpFu_V_76GoiAVT3Fpaq0t4x",
+          "title": "輔英科技大學高教深耕附錄1完善就學協助機制IR診斷與法規精進成果報告.docx",
+          "updated_date": "2026-11-14"
+        }
+      ],
+      "website_regulation_sources": [
+        "輔英科技大學官網（fy.edu.tw）教務處／學務處／國際暨兩岸事務處／招生資訊網法規專區（2026-11-28 查驗）",
+        "115年10月5日教育部核定新《輔英科技大學組織規程》暨秘書處 115.11.20 全校 362 項法規有效性盤點案"
+      ],
+      "key_reconciliations": [
+        "《導師制度實施辦法》：官網確認已於 115.07.01 校務會議修正通過，並於 115.11.11 第5次行政會議提案五增訂640小時實習導師（校正舊稿 112.12.06）。",
+        "《學生抵免學分要點》：官網確認最新於 115.10.08（115學年度第1次教務會議）修正通過（校正舊稿 112.10.25）。",
+        "《激勵學習安心就學作業要點》：官網及雲端附錄1報告確認最新為 115.09.16 第3次行政會議修正版（校正舊稿 113.05.15）。",
+        "《優秀新生獎獎勵要點》：官網確認最新於 114.12.31 第5次行政會議修正通過、適用115新生（更新原IR報告所引 113.11.13）。",
+        "《外國學生招生規定》：官網確認最新於 114.10.30 招委會通過、114.12.05 教育部臺教文(五)字第1140125473號函核定（校正舊稿 113.04.10）。",
+        "《優秀境外學生獎勵要點》：官網確認歷經5次修正，最新為 114.06.26（113學年度第10次行政會議）通過，已納國專部先修生（校正原報告誤引創設日 106.06.07）。",
+        "《學生學籍規則（含專科部）》：官網確認最近一次為 111.10.26 臨時校務會議通過、111.12.22 教育部臺教技(四)字第1110117729號函備查（逾 3.9 年未修，改列橘底優先檢修）。",
+        "校務發展計畫 KPI 全面對齊雲端 11/24 定稿《表1-3》與《表2-10》：115就學穩定率升至 90.72%、曠課率 114基準 13.53%→117目標 10.0%、經濟不利續學率 90.39%→92.00%、私校在學規模校正為 PR75 以上、境外生占全校比 9.28%→9.50%。"
+      ]
+    },
     "regulations": [
       {
         "reg_id": "REG-01",
         "name": "學生學業成績預警實施要點",
         "last_amended": "104.09.30",
+        "ir_report_cited_date": "104.09.30",
         "years_unamended": 11.2,
         "overdue_priority_orange": true,
+        "recently_amended_114_115": false,
         "is_new": false,
         "issues": [
           "議題二",
@@ -2498,7 +2570,9 @@ window.FOOYIN_SSOT_DATA = {
         "committees": [
           "教務會議"
         ],
-        "status": "草案預審中",
+        "status": "逾11年未修｜115-2優先審議",
+        "web_verification": "輔英官網教務處法規專區確認：104.09.30 教務會議修正通過後迄今未修（全文5點）。",
+        "drive_report_source": "雲端《就學穩定度追蹤IR報告》表六、《管道休退畢IR報告》表五",
         "key_amendment": "廢除第11週人工登錄；改為第4-6週缺曠≥10%自動紅燈、第8-10週期中<60分自動匯入、≥2科強制媒合SI同儕課輔，壓低64%未預警缺口。",
         "linked_kpis": [
           "KPI-3-1",
@@ -2506,15 +2580,18 @@ window.FOOYIN_SSOT_DATA = {
         ],
         "plan_codes": [
           "1-4-3",
-          "3-1-2"
+          "3-1-2",
+          "6-1-1"
         ]
       },
       {
         "reg_id": "REG-02",
         "name": "英文畢業門檻實施要點",
-        "last_amended": "105.04.20",
+        "last_amended": "105.04.29",
+        "ir_report_cited_date": "105.04",
         "years_unamended": 10.6,
         "overdue_priority_orange": true,
+        "recently_amended_114_115": false,
         "is_new": false,
         "issues": [
           "議題三"
@@ -2522,21 +2599,26 @@ window.FOOYIN_SSOT_DATA = {
         "committees": [
           "教務會議"
         ],
-        "status": "待提會審議",
-        "key_amendment": "取消強制先考校外自費英檢規定；大三起開放「職場醫護英語模組」雙軌並立，降低高延修障礙。",
+        "status": "逾10年未修｜115-2優先審議",
+        "web_verification": "輔英官網外語教學中心／教務法規確認：105.04.29（104學年度第3次臨時教務會議）修訂通過，適用條文仍載95–104入學生。",
+        "drive_report_source": "雲端《不同招生管道休退學與畢業率IR報告》表五（2026-11-15）",
+        "key_amendment": "取消「先自費考校外英檢未通過始得修課」規定；大三起開放免費修習「專業職場醫護英語模組」雙軌並立，消除大四暑期延修瓶頸。",
         "linked_kpis": [
           "KPI-3-3"
         ],
         "plan_codes": [
-          "3-1-5"
+          "3-1-5",
+          "6-1-1"
         ]
       },
       {
         "reg_id": "REG-03",
         "name": "系招生基金管理要點",
         "last_amended": "105.11.30",
+        "ir_report_cited_date": "105.11.30",
         "years_unamended": 10.0,
         "overdue_priority_orange": true,
+        "recently_amended_114_115": false,
         "is_new": false,
         "issues": [
           "議題一"
@@ -2545,8 +2627,10 @@ window.FOOYIN_SSOT_DATA = {
           "招生委員會",
           "行政會議"
         ],
-        "status": "草案研擬中",
-        "key_amendment": "打破純人數齊頭分配，提撥 30% 額度依「二階轉換率 × 大一續學率 × 優勢管道達成率」動態加碼核配。",
+        "status": "滿10年未修｜115-2優先審議",
+        "web_verification": "輔英官網招服中心法規確認：105.11.30（105學年度第4次行政會議）訂定通過後迄今滿10年未修。",
+        "drive_report_source": "雲端《新生生源與生源變化IR報告》表五（2026-11-15）",
+        "key_amendment": "打破純人數齊頭核配與傳統餐費禮品限制，增列數位精準投放與微課程指導，提撥30%依「報名轉換率進步值×大一穩定率」IR績效動態加碼。",
         "linked_kpis": [
           "KPI-6-1",
           "KPI-6-4"
@@ -2557,11 +2641,76 @@ window.FOOYIN_SSOT_DATA = {
         ]
       },
       {
+        "reg_id": "REG-07",
+        "name": "學生學籍規則（含附設專科部學生學籍規則）",
+        "last_amended": "111.10.26（111.12.22部備查）",
+        "ir_report_cited_date": "現行學則第10/16-1/37/40條",
+        "years_unamended": 3.9,
+        "overdue_priority_orange": true,
+        "recently_amended_114_115": false,
+        "is_new": false,
+        "issues": [
+          "議題二",
+          "議題三"
+        ],
+        "committees": [
+          "教務會議",
+          "校務會議",
+          "報教育部備查"
+        ],
+        "status": "逾3.9年未修｜跨處室會辦中",
+        "web_verification": "輔英官網教務法規確認：111.10.26（111學年度第2次臨時校務會議）修正通過、111.12.22 教育部臺教技(四)字第1110117729號函備查（大學部與專科部同批）。",
+        "drive_report_source": "雲端《五階漏斗IR》表四、《就學穩定度IR》表六、《管道休退畢IR》表五",
+        "key_amendment": "增訂第10-1條準大一數位預註冊與暑期先修微學分；第16-1條擴大運動績優校隊生彈性修業；第37條復學前30日個管與首次2/3減修；第40條開放大一日夜專案互轉。",
+        "linked_kpis": [
+          "KPI-3-2",
+          "KPI-3-3"
+        ],
+        "plan_codes": [
+          "1-4-1",
+          "2-2-4",
+          "3-1-5",
+          "6-1-1"
+        ]
+      },
+      {
+        "reg_id": "REG-12",
+        "name": "招生宣傳活動經費補助注意事項",
+        "last_amended": "113.03.12",
+        "ir_report_cited_date": "113.03.12",
+        "years_unamended": 2.7,
+        "overdue_priority_orange": false,
+        "recently_amended_114_115": false,
+        "is_new": false,
+        "issues": [
+          "議題一"
+        ],
+        "committees": [
+          "招生委員會",
+          "行政會議"
+        ],
+        "status": "逾2.7年待檢修｜排入115-2議程",
+        "web_verification": "輔英官網招服中心法規確認：113.03.12（112學年度第14次招生委員會）修正通過，已逾2年檢討週期。",
+        "drive_report_source": "雲端《新生生源與生源變化IR報告》表五（2026-11-15）",
+        "key_amendment": "廢除至少二系聯辦附公文限制；對高報名低轉換校（道明、溪湖、屏女、屏中）與第I/II象限校開放單系機動申請體驗營，耗材費由80元調升至150元/人並改電子簽核。",
+        "linked_kpis": [
+          "KPI-6-1",
+          "KPI-6-4"
+        ],
+        "plan_codes": [
+          "4-3-1",
+          "6-1-1",
+          "6-3-1"
+        ]
+      },
+      {
         "reg_id": "REG-04",
         "name": "優秀境外學生獎勵要點",
-        "last_amended": "106.06.07",
-        "years_unamended": 9.4,
-        "overdue_priority_orange": true,
+        "last_amended": "114.06.26",
+        "ir_report_cited_date": "106.06.07（原報告引創設日）",
+        "years_unamended": 1.4,
+        "overdue_priority_orange": false,
+        "recently_amended_114_115": true,
         "is_new": false,
         "issues": [
           "議題一",
@@ -2572,23 +2721,56 @@ window.FOOYIN_SSOT_DATA = {
           "獎助學金審查委員會",
           "行政會議"
         ],
-        "status": "草案研擬中",
-        "key_amendment": "納編 1+4 國際專修部與新南向新型專班生，並增設 TOCFL A2 華語緩衝與課輔觀察期機制。",
+        "status": "114.06.26官網已修｜待增訂專班與華語緩衝",
+        "web_verification": "【官網重大校正】輔英國際處法規確認：106.06.07創設後歷經5次修正，最新於 114.06.26（113學年度第10次行政會議）通過，已納入國際專修部先修生第2學期減免！",
+        "drive_report_source": "雲端《生源變化IR》表五、《就學穩定度IR》表六、《管道休退畢IR》表五",
+        "key_amendment": "官網114.06.26版已納國專部先修生，惟第2點仍排除「境外生專班」且第3點規定「無不及格科目」始續領；115-2續修納編新南向新型專班並改綁TOCFL A2華語出席≥85%保留50%緩衝。",
         "linked_kpis": [
           "KPI-6-1",
           "KPI-6-5"
         ],
         "plan_codes": [
+          "5-4-1",
           "6-1-1",
+          "6-3-3"
+        ]
+      },
+      {
+        "reg_id": "REG-11",
+        "name": "外國學生招生規定",
+        "last_amended": "114.12.05（教育部核定）",
+        "ir_report_cited_date": "現行第7、8、10點",
+        "years_unamended": 1.0,
+        "overdue_priority_orange": false,
+        "recently_amended_114_115": true,
+        "is_new": false,
+        "issues": [
+          "議題三"
+        ],
+        "committees": [
+          "招生委員會",
+          "報教育部核定"
+        ],
+        "status": "114.12.05部核定新版｜待增訂口試把關",
+        "web_verification": "輔英官網國際處法規確認：114.10.30（114學年度第6次招生委員會）修正通過、114.12.05 教育部臺教文(五)字第1140125473號函同意核定。",
+        "drive_report_source": "雲端《不同招生管道休退學與畢業率IR報告》表五（2026-11-15）",
+        "key_amendment": "針對一般外國生單招40%退學（21/24逾期未註冊），於第10點增訂同步視訊華語口試與財務實質查核，第7點明定本國缺額優先流用1+4國際專修部。",
+        "linked_kpis": [
+          "KPI-6-5"
+        ],
+        "plan_codes": [
+          "5-4-1",
           "6-3-3"
         ]
       },
       {
         "reg_id": "REG-05",
         "name": "優秀新生獎獎勵要點",
-        "last_amended": "113.11.13",
-        "years_unamended": 2.0,
+        "last_amended": "114.12.31",
+        "ir_report_cited_date": "113.11.13",
+        "years_unamended": 0.9,
         "overdue_priority_orange": false,
+        "recently_amended_114_115": true,
         "is_new": false,
         "issues": [
           "議題一",
@@ -2597,25 +2779,31 @@ window.FOOYIN_SSOT_DATA = {
         ],
         "committees": [
           "招生委員會",
-          "獎助學金審查委員會"
+          "獎助學金審查委員會",
+          "行政會議"
         ],
-        "status": "已排入115-2議程",
-        "key_amendment": "納入五專完全免試；系統自動勾稽免申請；第一志願正取首日確認報到加發1萬元；續領改階梯制（及格學分＋出席≥80%）。",
+        "status": "114.12.31官網已修｜115-2續修完免與階梯制",
+        "web_verification": "輔英官網招生資訊網確認：最新於 114.12.31（114學年度第5次行政會議）修正通過（適用115新生；前次為 113.11.13 第3次行政會議）。",
+        "drive_report_source": "雲端《生源變化IR》表五、《五階漏斗IR》表四、《管道休退畢IR》表五",
+        "key_amendment": "114.12.31版仍限五專/二技自辦申請與班排前50%單一續領門檻；115-2增列五專完全免試與技優甄審、系統自動勾稽免申請、第一志願正取首日確認加發1萬，續領改及格學分＋出席≥80%階梯制。",
         "linked_kpis": [
           "KPI-6-4",
           "KPI-3-2"
         ],
         "plan_codes": [
           "3-1-1",
+          "6-1-1",
           "6-3-1"
         ]
       },
       {
         "reg_id": "REG-06",
         "name": "早鳥新生入學獎勵辦法",
-        "last_amended": "113.09.18",
-        "years_unamended": 2.1,
+        "last_amended": "114.09（115招生適用版）",
+        "ir_report_cited_date": "115現行招生規定",
+        "years_unamended": 1.2,
         "overdue_priority_orange": false,
+        "recently_amended_114_115": true,
         "is_new": false,
         "issues": [
           "議題一",
@@ -2624,8 +2812,10 @@ window.FOOYIN_SSOT_DATA = {
         "committees": [
           "招生委員會"
         ],
-        "status": "已排入115-2議程",
-        "key_amendment": "增設「一階後至二階前」第二波認養鎖定推薦軌（6萬元）；普高申請拉齊8+2萬；納入五專完全免試與技優甄審。",
+        "status": "官網115現行版｜排入115-2招委會擴編",
+        "web_verification": "輔英招生資訊網「下載專區＞新生獎勵」確認：現行版甄選8+2萬、申請/聯登/單招/運績8萬、進修獨招5千元，限一階放榜日前提送推薦表且續領須出席≥80%及班排前50%。",
+        "drive_report_source": "雲端《生源變化IR》表五、《五階漏斗IR》表四（早鳥 OR=3.47 實證）",
+        "key_amendment": "增設「一階通過後至二階報名前」第二波認養鎖定推薦軌（6萬元）；拉齊普高申請為8+2萬；納入五專完全免試與四技技優甄審；聯登綁定放榜7日內完成預選課。",
         "linked_kpis": [
           "KPI-6-4"
         ],
@@ -2635,38 +2825,13 @@ window.FOOYIN_SSOT_DATA = {
         ]
       },
       {
-        "reg_id": "REG-07",
-        "name": "學生學籍規則（含專科部學籍規則）",
-        "last_amended": "113.06.12",
-        "years_unamended": 2.4,
-        "overdue_priority_orange": false,
-        "is_new": false,
-        "issues": [
-          "議題二",
-          "議題三"
-        ],
-        "committees": [
-          "教務會議",
-          "校務會議"
-        ],
-        "status": "跨處室會辦中",
-        "key_amendment": "增訂第10-1條準大一數位預註冊與暑期先修微學分；第16-1條運動績優彈性修業；第37條復學前30日個管與首次2/3減修；第40條開放日夜互轉。",
-        "linked_kpis": [
-          "KPI-3-2",
-          "KPI-3-3"
-        ],
-        "plan_codes": [
-          "1-4-1",
-          "2-2-4",
-          "3-1-5"
-        ]
-      },
-      {
         "reg_id": "REG-08",
         "name": "導師制度實施辦法",
-        "last_amended": "112.12.06",
-        "years_unamended": 2.9,
+        "last_amended": "115.07.01（115.11.11續修提案）",
+        "ir_report_cited_date": "115.11.11（115-5行政會議提案五）",
+        "years_unamended": 0.4,
         "overdue_priority_orange": false,
+        "recently_amended_114_115": true,
         "is_new": false,
         "issues": [
           "議題二",
@@ -2674,24 +2839,31 @@ window.FOOYIN_SSOT_DATA = {
         ],
         "committees": [
           "學生事務會議",
-          "行政會議"
+          "行政會議",
+          "校務會議"
         ],
-        "status": "跨處室會辦中",
-        "key_amendment": "建立「招生認養教師→大一導師」暑期數位交接單；進修部大一與五專專四臨床實習導師費由250元調升至600元。",
+        "status": "115.07.01校務會議已修｜115-2補交接單條款",
+        "web_verification": "輔英官網學務處生輔中心確認：115.05.12學務會議、115.06.03第10次行政會議、115.07.01（114學年度第2次校務會議）修正通過；115.11.11第5次行政會議提案五增訂640小時實習導師。",
+        "drive_report_source": "雲端《深耕附錄1法規精進IR報告》表四、《五階漏斗IR》表四、《就學穩定度IR》表六",
+        "key_amendment": "銜接115.11.11新增「實習導師」制度，續增「招生認養教師→大一導師暑期數位交接單」、調升進修部大一與延修／實習導師費（250→600元）並賦予附錄1臨床實習弱勢生線上簽認權。",
         "linked_kpis": [
-          "KPI-3-2"
+          "KPI-3-2",
+          "KPI-5-1"
         ],
         "plan_codes": [
           "3-1-2",
+          "5-1-1",
           "5-3-5"
         ]
       },
       {
         "reg_id": "REG-09",
         "name": "激勵學習安心就學作業要點",
-        "last_amended": "113.05.15",
-        "years_unamended": 2.5,
+        "last_amended": "115.09.16",
+        "ir_report_cited_date": "115.09.16（教務處列管第83號）",
+        "years_unamended": 0.2,
         "overdue_priority_orange": false,
+        "recently_amended_114_115": true,
         "is_new": false,
         "issues": [
           "議題二",
@@ -2699,24 +2871,29 @@ window.FOOYIN_SSOT_DATA = {
         ],
         "committees": [
           "學生事務會議",
-          "獎助學金審查委員會"
+          "行政會議"
         ],
-        "status": "已排入115-2議程",
-        "key_amendment": "外校升讀之經濟不利新生於 S1（大一上）即可申請每月1萬元多元學習助學金；納編青少年照顧者並改數位簽到。",
+        "status": "115.09.16行政會議已修｜115.11盤點續提鬆綁",
+        "web_verification": "輔英官網暨雲端《附錄1 IR報告》雙重確認：115.09.16（115學年度第3次行政會議）最新修正通過（前次為 114.12.31 第5次行政會議）。",
+        "drive_report_source": "雲端《高教深耕附錄1完善就學協助機制IR報告》表三（2026-11-14）",
+        "key_amendment": "配合秘書處115.11.20法規盤點續修第2–6點：①開放外校大一新生S1申請定向微模組；②納編衛福部青(少)年家庭照顧者(Young Carers)並嚴守具正式學籍紅線；③廢除紙本核章改8/10小時階梯給薪與每月15日候補自動遞補；④增訂溯及計畫核定日生效授權條款。",
         "linked_kpis": [
           "KPI-5-1",
           "KPI-3-2"
         ],
         "plan_codes": [
-          "5-1-1"
+          "5-1-1",
+          "6-1-1"
         ]
       },
       {
         "reg_id": "REG-10",
         "name": "學生抵免學分要點",
-        "last_amended": "112.10.25",
-        "years_unamended": 3.0,
+        "last_amended": "115.10.08",
+        "ir_report_cited_date": "現行第5點第3款、第6點",
+        "years_unamended": 0.1,
         "overdue_priority_orange": false,
+        "recently_amended_114_115": true,
         "is_new": false,
         "issues": [
           "議題二",
@@ -2725,194 +2902,187 @@ window.FOOYIN_SSOT_DATA = {
         "committees": [
           "教務會議"
         ],
-        "status": "草案研擬中",
-        "key_amendment": "配合 5+2 醫專貫通聯盟（育英、樹人、慈惠、敏惠、仁德）增開預審抵免窗口與跨系適性轉銜學分認列。",
+        "status": "115.10.08教務會議已修｜連動5+2與預研生",
+        "web_verification": "輔英官網教務處註冊課務法規確認：最新於 115.10.08（115學年度第1次教務會議）修正通過（前次為 115.01.15 第2次教務會議、113.06.13）。",
+        "drive_report_source": "雲端《就學穩定度IR》表六、《管道休退畢IR》表五（2026-11-15）",
+        "key_amendment": "於115.10.08新版基礎上，增設「5+2醫專貫通聯盟（育英、樹人、慈惠、敏惠、仁德）入學前AI學分預審窗口」與復學/跨系S2專案補抵免，並配套制定《學碩五年一貫預研生實施要點》（5萬直升獎助）。",
         "linked_kpis": [
           "KPI-3-2",
           "KPI-6-4"
         ],
         "plan_codes": [
+          "2-2-4",
           "6-3-1",
-          "2-2-4"
-        ]
-      },
-      {
-        "reg_id": "REG-11",
-        "name": "外國學生招生規定",
-        "last_amended": "113.04.10",
-        "years_unamended": 2.6,
-        "overdue_priority_orange": false,
-        "is_new": false,
-        "issues": [
-          "議題三"
-        ],
-        "committees": [
-          "招生委員會",
-          "教務會議"
-        ],
-        "status": "待提會審議",
-        "key_amendment": "增訂入學前視訊華語口試與財務實質查核（壓低一般外國生單招40%逾期未註冊退學）；本國缺額優先流用1+4國際專修部。",
-        "linked_kpis": [
-          "KPI-6-5"
-        ],
-        "plan_codes": [
-          "6-3-3",
-          "5-4-1"
-        ]
-      },
-      {
-        "reg_id": "REG-12",
-        "name": "招生宣傳活動經費補助注意事項",
-        "last_amended": "113.03.12",
-        "years_unamended": 2.7,
-        "overdue_priority_orange": false,
-        "is_new": false,
-        "issues": [
-          "議題一"
-        ],
-        "committees": [
-          "招生委員會",
-          "行政會議"
-        ],
-        "status": "已排入115-2議程",
-        "key_amendment": "開放單系針對高報名低轉換校（道明、溪湖、屏女、屏中）與第I/II象限校機動申請實驗室體驗營，耗材費由80元/人調升至150元/人。",
-        "linked_kpis": [
-          "KPI-6-4"
-        ],
-        "plan_codes": [
-          "4-3-1",
-          "6-3-1"
+          "6-3-2"
         ]
       },
       {
         "reg_id": "REG-13",
         "name": "【新訂】校務研究資料庫蒐集處理利用辦法",
-        "last_amended": "新訂草案",
+        "last_amended": "新訂草案（配合115.10.05新組織規程）",
+        "ir_report_cited_date": "研發處策略 4-1、5-2 新訂",
         "years_unamended": 0.0,
         "overdue_priority_orange": false,
+        "recently_amended_114_115": false,
         "is_new": true,
         "issues": [
-          "議題一"
+          "議題一",
+          "議題二"
         ],
         "committees": [
           "行政會議"
         ],
-        "status": "L2簽認制定中",
-        "key_amendment": "明定跨處室資料倉儲串接授權、鹽值 SHA-256 去識別化、K>=3 匿名遮罩及報部前六大自動防呆檢核程序。",
+        "status": "配合新組織規程｜L2簽認制定中",
+        "web_verification": "配合 115.10.05 教育部核定新《輔英科技大學組織規程》（校研室併入研發與永續發展處校務研究與永續發展中心），同步整備資料治理母法。",
+        "drive_report_source": "雲端《研發與永續發展處115-117發展計畫》策略5-2、《AI與數位治理IR報告_最終修訂版》(2026-11-24)",
+        "key_amendment": "明定跨處室資料倉儲串接授權、鹽值 SHA-256 去識別化、K>=3 匿名遮罩、報部前六大自動防呆檢核及「整體發展經費 IR 診斷小組」循證核配程序。",
         "linked_kpis": [
           "KPI-6-1",
           "KPI-6-2"
         ],
         "plan_codes": [
           "6-1-1",
-          "6-2-2"
+          "6-2-2",
+          "6-6-6"
         ]
       }
     ],
     "kpis": [
       {
         "kpi_id": "KPI-3-2",
-        "axis": "主軸二・三｜穩定保學核心",
-        "code": "KPI 3-2 / 2-2-4",
-        "title": "全校就學穩定率",
+        "axis": "主軸三｜穩定保學核心（特色一）",
+        "code": "表2-10 KPI 3-2 / 表1-3",
+        "title": "全校學生就學穩定率",
         "baseline_114": 88.07,
-        "current_115": 88.95,
-        "target_117": 89.5,
+        "current_115": 90.72,
+        "target_116": 90.8,
+        "target_117": 91.5,
+        "plan_floor_note": "校發定稿表2-10底線維持 ≥85%｜IR實證挑戰 ≥91.5%",
         "unit": "%",
         "direction": "higher_better",
         "light": "green",
-        "note": "教育部學16表升大二本國學士班以下114世代已達 93.14% 創新高；全校含進修部口徑穩步推進至 89.50%。"
+        "drive_source_doc": "★115-117校務發展計畫書(定稿) 表1-3、表2-10 ＆ 116計畫書1123版檢核對照表(序7/78)",
+        "drive_updated_date": "2026-11-25",
+        "note": "雲端最新校正：全校就學穩定率已由 113 學年 88.57%、114 學年 88.07% 躍升至 115 學年 90.72%（教育部學16表本國學士班以下升大二穩定率 114 世代更達 93.14% 創新高）！"
       },
       {
         "kpi_id": "KPI-3-1",
-        "axis": "主軸一・三｜智慧學習預警",
-        "code": "KPI 3-1 / 1-4-3",
-        "title": "全校學生曠課率（連動 S1 未預警比率 <15%）",
-        "baseline_114": 12.0,
-        "current_115": 10.6,
-        "target_117": 9.0,
+        "axis": "主軸一・三｜智慧學習預警（特色一）",
+        "code": "表2-10 KPI 3-1 / 3-1-2",
+        "title": "全校學生學期平均曠課節數比率",
+        "baseline_114": 13.53,
+        "current_115": 12.0,
+        "target_116": 11.0,
+        "target_117": 10.0,
+        "plan_floor_note": "主動輔導完成率：114基準 88.69% → 115目標 90% → 117目標 92%",
         "unit": "%",
         "direction": "lower_better",
         "light": "yellow",
-        "note": "配合《學業預警要點》修訂前移至第4-6週缺曠≥10%自動亮紅燈，消除現行 S1 64.00% 不及格科次未獲期中預警缺口。"
+        "drive_source_doc": "★115-117校務發展計畫書(定稿) 表2-10 指標3-1 ＆ 歷學年期就學穩定度IR報告",
+        "drive_updated_date": "2026-11-24",
+        "note": "引用雲端校發定稿表2-10最新基準 13.53%（115目標 ≤12.0%、116目標 ≤11.0%、117目標 ≤10.0%）；配合《學業預警要點》前移至第4-6週缺曠≥10%自動亮紅燈，消除 S1 64.0% 未預警缺口。"
       },
       {
         "kpi_id": "KPI-3-3",
-        "axis": "主軸三｜適時畢業支持",
-        "code": "KPI 3-3 / 3-1-5",
-        "title": "未達畢業門檻延修比率",
-        "baseline_114": 7.5,
-        "current_115": 6.1,
-        "target_117": 4.0,
+        "axis": "主軸三｜畢業門檻前置輔導（特色一）",
+        "code": "表2-10 KPI 3-3 & 3-5",
+        "title": "應屆畢業生畢業門檻前置清查與輔導率",
+        "baseline_114": 85.0,
+        "current_115": 90.0,
+        "target_116": 91.0,
+        "target_117": 92.0,
+        "plan_floor_note": "CEFR A2 證照：114基準 890張 → 115目標 900張 → 116目標 905張 → 117目標 910張",
         "unit": "%",
-        "direction": "lower_better",
+        "direction": "higher_better",
         "light": "yellow",
-        "note": "配合《英文畢業門檻實施要點》開放大三職場英語模組雙軌並立及運動績優彈性修業。"
+        "drive_source_doc": "★115-117校務發展計畫書(定稿) 表2-10 指標3-3/3-5 ＆ 115年11月深耕管考會議紀錄",
+        "drive_updated_date": "2026-11-26",
+        "note": "對齊校發定稿表2-10指標3-3（114基準85%→115-117維持≥90%）；115/11/17深耕管考會議核定教務處於 11/19–12/02 加開英檢施測 365+ 人，並修訂《英文畢業門檻要點》降低日四技 18.84% 延修率。"
       },
       {
         "kpi_id": "KPI-5-1",
-        "axis": "主軸五｜扶弱安心就學（高教深耕附錄1）",
-        "code": "KPI 5-1 / 5-1-1",
-        "title": "經濟不利學生續學率",
-        "baseline_114": 92.3,
-        "current_115": 93.15,
-        "target_117": 94.0,
+        "axis": "主軸五｜扶弱安心就學（特色三・深耕附錄1）",
+        "code": "表2-10 KPI 5-1 / 5-1-1",
+        "title": "經濟不利學生續學率（連動附錄1執行率）",
+        "baseline_114": 90.39,
+        "current_115": 91.0,
+        "target_116": 91.5,
+        "target_117": 92.0,
+        "plan_floor_note": "獎助預算執行率：114基準 89.81%｜115/11附錄1實支 94.07% → 116-117目標 ≥92%–99%",
         "unit": "%",
         "direction": "higher_better",
         "light": "green",
-        "note": "開放外校經濟不利新生於 S1 申請每月1萬元多元學習助學金，並提供二階免報名費與交通補助。"
+        "drive_source_doc": "★115-117校發定稿 表2-10 指標5-1、116檢核表(序116) ＆ 深耕附錄1 IR報告",
+        "drive_updated_date": "2026-11-25",
+        "note": "校正對齊校發定稿表2-10基準 90.39%→92.00%（114-1受補助弱勢生穩定率達 98.5%）；115附錄1截至11月實支 8,352,073 元（94.07%），修訂 115.09.16 安心就學要點開放大一 S1 與 Young Carers。"
       },
       {
         "kpi_id": "KPI-6-1",
-        "axis": "主軸六｜智慧法令治理",
-        "code": "KPI 6-1 / 6-1-1",
-        "title": "逾2年未修招生與保學法規完成修訂率",
+        "axis": "主軸六｜智慧法令治理（特色三）",
+        "code": "表2-10 KPI 6-1 / 6-1-1",
+        "title": "招生與保學關聯法規近2年檢核修訂率",
         "baseline_114": 41.67,
-        "current_115": 69.23,
+        "current_115": 58.33,
+        "target_116": 84.62,
         "target_117": 100.0,
+        "plan_floor_note": "秘書處 115.11.20 全校 362 項法規盤點｜表2-10目標：全校法規定期修訂一致率 100%",
         "unit": "%",
         "direction": "higher_better",
         "light": "yellow",
-        "note": "鎖定橘底逾 8-11 年未修之 4 項法規於 115-2 學期優先排入教務、招委與行政會議完成修訂。"
+        "drive_source_doc": "★115-117校發定稿 表2-10 指標6-1、秘書處表3-28 ＆ 輔英官網法規專區查驗",
+        "drive_updated_date": "2026-11-28",
+        "note": "經官網與雲端雙重查驗：12項既有法規中已有 7 項（58.33%）於 114–115 完成修訂（含導師115.07、安心115.09、抵免115.10）；剩餘 4 項橘底優先與宣傳注意事項排入 115-2 邁向 100%！"
       },
       {
         "kpi_id": "KPI-6-2",
-        "axis": "主軸六｜IR 雲地資料倉儲（研永處 5-1, 5-2）",
-        "code": "KPI 6-2 / 6-2-2",
-        "title": "報部生源與學籍資料錯誤率（防呆檢核）",
-        "baseline_114": 6.27,
-        "current_115": 0.0,
-        "target_117": 0.0,
+        "axis": "主軸六｜IR 雲地倉儲與數據品保（研永處表3-16）",
+        "code": "表2-10 KPI 6-2 / 研永處#20",
+        "title": "IR資料倉儲維運暨校基庫填報正確率",
+        "baseline_114": 93.73,
+        "current_115": 100.0,
+        "target_116": 100.0,
+        "target_117": 100.0,
+        "plan_floor_note": "報部生源錯誤率由 6.27% 降至 0.00%｜新設 116 整體發展經費 IR 診斷小組",
         "unit": "%",
-        "direction": "lower_better",
+        "direction": "higher_better",
         "light": "green",
-        "note": "地端 etl_pipeline.py 六大防呆檢核器已根除 721 筆附設國中誤植、456 筆縣市漏記與 228 人漏入檔。"
+        "drive_source_doc": "研發與永續發展處115-117發展計畫 表3-16(#20) ＆ 研發處11月工作月累計表",
+        "drive_updated_date": "2026-11-26",
+        "note": "地端六大防呆檢核根除 721 筆附設國中誤植、校正 115 畢業滿3年流向表誤植與 116 經費計畫書 55+ 項數據，並於 115/11/25 創設「整體發展經費 IR 診斷小組」落實循證預算。"
       },
       {
         "kpi_id": "KPI-6-4",
-        "axis": "主軸六｜精準生源招募（研永處 5-4）",
-        "code": "KPI 6-4 / 6-3-1~2",
-        "title": "日四技普高申請占比（帶動註冊率 PR80 以上）",
+        "axis": "主軸六｜精準生源與私校規模排名（特色三）",
+        "code": "表2-10 KPI 6-4 / 6-3-1~2",
+        "title": "日四技普高申請占比（支撐全校在學規模 PR75+）",
         "baseline_114": 24.3,
         "current_115": 41.72,
+        "target_116": 43.0,
         "target_117": 45.0,
+        "plan_floor_note": "115.10.15全校在學 7,215人（註冊率69.32%）｜表2-10定稿目標：穩定維持私校 PR75 以上",
         "unit": "%",
         "direction": "higher_better",
         "light": "green",
-        "note": "116學年起移撥甄選與聯登高流失名額 15-20%，新闢保營、職安、高長普高申請名額，申請註冊目標 ≥190 人。"
+        "drive_source_doc": "★115-117校發定稿 表1-3、表2-10 指標6-4 ＆ 116計畫書1123版檢核對照表(序110/145)",
+        "drive_updated_date": "2026-11-25",
+        "note": "雲端最新校正：校發定稿表2-10已將規模指標由舊稿 PR80 校準為「穩定維持私立技專 PR75 以上」；116學年新闢保營、職安、高長普高申請名額，推升申請註冊由 141 人邁向 ≥190 人。"
       },
       {
         "kpi_id": "KPI-6-5",
-        "axis": "主軸六｜國際專修與新南向",
-        "code": "KPI 6-5 / 6-3-3",
-        "title": "國際學位生占比（新制國專部留存 91.3%）",
-        "baseline_114": 3.25,
-        "current_115": 5.4,
-        "target_117": 8.5,
+        "axis": "主軸六｜國際專修與新南向（特色三）",
+        "code": "表2-10 KPI 6-5 / 6-3-3",
+        "title": "境外學生佔全校學生總數比率",
+        "baseline_114": 9.28,
+        "current_115": 8.5,
+        "target_116": 9.0,
+        "target_117": 9.5,
+        "plan_floor_note": "114基準 9.28%（超越8%門檻）｜警訊：115新生境外僅62人(3.25%)、國專部0人",
         "unit": "%",
         "direction": "higher_better",
         "light": "red",
-        "note": "115學年國專部報部 0 人為紅燈警訊，116學年優先將本國缺額流用重啟 1+4 國際專修部與新型專班。"
+        "drive_source_doc": "★115-117校務發展計畫書(定稿) 表2-10 指標6-5 ＆ 116檢核對照表(序132/146)",
+        "drive_updated_date": "2026-11-25",
+        "note": "對齊校發定稿表2-10全校境外生占比口徑（114基準 9.28% → 115目標 8.50% → 116目標 9.00% → 117目標 9.50%）；惟 115 國專部新生 0 人亮紅燈，116 優先流用本國缺額重啟 1+4 國專部。"
       }
     ]
   },
@@ -2977,6 +3147,10 @@ window.FOOYIN_SSOT_DATA = {
     "diagnostic_tickets": [
       {
         "ticket_no": "IR-115-NUR-01",
+        "academic_year": "115",
+        "source_report_id": "RPT-115-03",
+        "finding_id": "RPT-115-03-F01",
+        "evidence_metric": "報到放棄 34.80%｜流向長庚 424 人次",
         "college": "護理學院",
         "dept": "護理系",
         "milestone": "6月報到競合",
@@ -2988,6 +3162,10 @@ window.FOOYIN_SSOT_DATA = {
       },
       {
         "ticket_no": "IR-115-ELD-02",
+        "academic_year": "115",
+        "source_report_id": "RPT-115-03",
+        "finding_id": "RPT-115-03-F02",
+        "evidence_metric": "申請名額 0 名｜甄選轉換率 25.7%",
         "college": "護理學院",
         "dept": "高齡及長期照護事業系",
         "milestone": "10月名額流用",
@@ -2999,6 +3177,10 @@ window.FOOYIN_SSOT_DATA = {
       },
       {
         "ticket_no": "IR-115-PT-03",
+        "academic_year": "115",
+        "source_report_id": "RPT-115-01",
+        "finding_id": "RPT-115-01-F01",
+        "evidence_metric": "道明報名 190 轉換 13.2%｜運績留存 96.6%",
         "college": "醫學與健康學院",
         "dept": "物理治療系",
         "milestone": "4月一階認養",
@@ -3010,6 +3192,10 @@ window.FOOYIN_SSOT_DATA = {
       },
       {
         "ticket_no": "IR-115-HN-04",
+        "academic_year": "115",
+        "source_report_id": "RPT-115-03",
+        "finding_id": "RPT-115-03-F03",
+        "evidence_metric": "申請名額 0 名｜甄選轉換率 20.2%",
         "college": "醫學與健康學院",
         "dept": "保健營養系",
         "milestone": "10月名額流用",
@@ -3021,6 +3207,10 @@ window.FOOYIN_SSOT_DATA = {
       },
       {
         "ticket_no": "IR-115-OSH-05",
+        "academic_year": "115",
+        "source_report_id": "RPT-115-03",
+        "finding_id": "RPT-115-03-F04",
+        "evidence_metric": "申請名額 0 名｜甄選轉換率 34.5%",
         "college": "環境與生命學院",
         "dept": "職業安全衛生系",
         "milestone": "10月名額流用",
@@ -3032,6 +3222,10 @@ window.FOOYIN_SSOT_DATA = {
       },
       {
         "ticket_no": "IR-115-EES-06",
+        "academic_year": "115",
+        "source_report_id": "RPT-115-02",
+        "finding_id": "RPT-115-02-F01",
+        "evidence_metric": "S1 未預警率 71.5%｜1科紅燈翻 2.1 倍",
         "college": "環境與生命學院",
         "dept": "環境工程與科學系",
         "milestone": "9月智慧預警",
@@ -3043,6 +3237,10 @@ window.FOOYIN_SSOT_DATA = {
       },
       {
         "ticket_no": "IR-115-LRM-07",
+        "academic_year": "115",
+        "source_report_id": "RPT-115-02",
+        "finding_id": "RPT-115-02-F02",
+        "evidence_metric": "聯登第4志願後棄保 38.35%｜工作休學 49.7%",
         "college": "人文與管理學院",
         "dept": "休閒與遊憩事業管理系",
         "milestone": "8月暑期交接",
@@ -3054,6 +3252,10 @@ window.FOOYIN_SSOT_DATA = {
       },
       {
         "ticket_no": "IR-115-INT-08",
+        "academic_year": "115",
+        "source_report_id": "RPT-115-04",
+        "finding_id": "RPT-115-04-F01",
+        "evidence_metric": "外國生單招退學 40.0%｜國專部續學 91.3%",
         "college": "全校跨院專班",
         "dept": "國際暨兩岸事務處×各系",
         "milestone": "10月名額流用",
@@ -3093,5 +3295,350 @@ window.FOOYIN_SSOT_DATA = {
         "mentor_priority": "開學第 3 週追蹤｜強化解剖生理基礎學科共讀小組，確保優秀新生獎階梯續領"
       }
     ]
+  },
+  "ir_report_database": {
+    "reports": [
+      {
+        "report_id": "RPT-115-01",
+        "academic_year": "115",
+        "title": "111至115學年度新生生源與生源變化校務研究診斷報告",
+        "topic": "議題一｜生源與生源變化",
+        "published_date": "2026-10-28",
+        "cohort_scope": "報部新生 11,498 人 × 四技報名 8,492 人次",
+        "author_unit": "研發與永續發展處 校務研究與永續發展中心",
+        "summary": "全校新生五年減 23.65%，二技占 45.61% 為支柱、五專完免躍升至 128 人；中北占報名 34.2% 惟轉換僅 8.0–8.8%，校正 721 筆附設國中誤植。",
+        "findings_count": 2
+      },
+      {
+        "report_id": "RPT-115-02",
+        "academic_year": "115",
+        "title": "111至115學年度歷學年期就學穩定度追蹤診斷報告",
+        "topic": "議題二｜歷學年期就學穩定度",
+        "published_date": "2026-11-02",
+        "cohort_scope": "學籍歷程 106,777 筆 × S1 成績預警 9,070 人",
+        "author_unit": "研發與永續發展處 校務研究與永續發展中心",
+        "summary": "114世代升大二穩定率 93.14% 創新高；惟流失集中 S1 休學(45.44%)→S3 退學(34.22%)，且 S1 期末不及格有 64.00% 未獲期中預警。",
+        "findings_count": 2
+      },
+      {
+        "report_id": "RPT-115-03",
+        "academic_year": "115",
+        "title": "四技三大招生管道各階段人數變化五階漏斗 IR 診斷報告",
+        "topic": "議題三A｜四技五階招生漏斗",
+        "published_date": "2026-11-06",
+        "cohort_scope": "申請16檔・甄選21檔・聯登5檔 共 9,043 人次",
+        "author_unit": "研發與永續發展處 校務研究與永續發展中心",
+        "summary": "三管道總轉換率 17.85%；鎖定一階棄考(60.1%)、報到放棄流向長庚(424人次)、聯登第4志願後棄保(38.35%)與5系普高申請缺位；早鳥推薦 OR=3.47。",
+        "findings_count": 5
+      },
+      {
+        "report_id": "RPT-115-04",
+        "academic_year": "115",
+        "title": "不同招生管道之休退學表現與畢業率診斷報告（修訂版）",
+        "topic": "議題三B｜管道品質與準時畢業",
+        "published_date": "2026-11-15",
+        "cohort_scope": "111–115 世代 11,498 人休退與應屆準時畢業追蹤",
+        "author_unit": "研發與永續發展處 校務研究與永續發展中心",
+        "summary": "日四技普高申請退學 13.41%、準時畢業 69.27% 居第I象限優勢；每移轉百名高流失缺額至普高申請可淨增 30 名準時畢業生；外國生單招退學 40% 亮紅燈。",
+        "findings_count": 1
+      },
+      {
+        "report_id": "RPT-115-05",
+        "academic_year": "115",
+        "title": "高教深耕附錄1完善就學協助機制IR診斷與7部法規精進成果報告",
+        "topic": "深耕扶弱｜安心就學與法規鬆綁",
+        "published_date": "2026-11-14",
+        "cohort_scope": "112–116 附錄1預算與 115.09.16 安心就學要點逐條檢核",
+        "author_unit": "研發與永續發展處 校務研究與永續發展中心",
+        "summary": "115附錄1執行率 94.07%（未支52.7萬），攔截未入學考生面試補助違規風險，配合秘書處 115.11.20 全校362項法規盤點提出安心就學等7部法規鬆綁。",
+        "findings_count": 1
+      },
+      {
+        "report_id": "RPT-115-06",
+        "academic_year": "115",
+        "title": "各專業系科國家考試考照率與教師教學評量關聯及滯後效應之校務研究",
+        "topic": "後端品保｜國考考照率與滯後效應",
+        "published_date": "2026-11-17",
+        "cohort_scope": "109–114 學年度六大國考核心系科世代追蹤",
+        "author_unit": "研發與永續發展處 校務研究與永續發展中心",
+        "summary": "創新課程升至逾 20% 帶動四技護理（83.18%）與物治（46.88%，超全國+15.2%）呈 1–2 年正向滯後效應；鎖定保營（14.29%）與醫技（聽不懂3.88%）導入AI數位題庫與SI伴讀。",
+        "findings_count": 1
+      },
+      {
+        "report_id": "RPT-115-07",
+        "academic_year": "115",
+        "title": "115年度畢業滿1、3、5年學生就業調查IR深度分析報告",
+        "topic": "後端流向｜畢業135就業與薪資",
+        "published_date": "2026-11-14",
+        "cohort_scope": "113–115 年流向庫（115年 N=6,480；27系科所）",
+        "author_unit": "研發與永續發展處 校務研究與永續發展中心",
+        "summary": "偵測並校正滿3年整體表100%誤植滿1年數據偏誤；還原滿1/3/5年就業率 81.22% / 98.84% / 99.43%、平均月薪 45,819 / 48,607 / 61,971 元，惟 UCAN 體感幫助率僅 1.63%。",
+        "findings_count": 1
+      },
+      {
+        "report_id": "RPT-114-01",
+        "academic_year": "114",
+        "title": "114學年度校務發展計畫基準與招生保學基線報告（對齊表1-3、表2-10）",
+        "topic": "歷年基線｜生源與扶弱保學",
+        "published_date": "2025-11-15",
+        "cohort_scope": "113–114 學年度全校學籍（7,843人）與經濟不利生續學追蹤",
+        "author_unit": "研發與永續發展處 校務研究與永續發展中心",
+        "summary": "確立表2-10基準值：全校就學穩定率 88.07%、學期曠課率 13.53%、經濟不利生續學率 90.39%（預算執行89.81%）、境外生占比 9.28%。",
+        "findings_count": 1
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "RPT-115-03-F01",
+        "report_id": "RPT-115-03",
+        "academic_year": "115",
+        "report_title": "四技三大招生管道各階段人數變化五階漏斗 IR 診斷報告",
+        "category": "競校流向攔截",
+        "college": "護理學院",
+        "dept": "護理系",
+        "evidence_metric": "報到放棄 34.80%｜流向長庚 424 人次",
+        "issue_summary": "申請入學正備取報到後放棄生以流向長庚科大（林口/嘉義校區護理系）占最大宗",
+        "recommended_action": "備取倍率拉升至正取 2.0 倍＋第一志願正取首日報到加發 1 萬元＋強化附醫實習就業保證宣導",
+        "suggested_milestone": "6月報到競合",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-115-03-F02",
+        "report_id": "RPT-115-03",
+        "academic_year": "115",
+        "report_title": "四技三大招生管道各階段人數變化五階漏斗 IR 診斷報告",
+        "category": "普高申請缺位",
+        "college": "護理學院",
+        "dept": "高齡及長期照護事業系",
+        "evidence_metric": "申請名額 0 名｜甄選轉換率 25.7% (>全校19.8%)",
+        "issue_summary": "111–115 學年度普高申請名額為 0，惟技高甄選轉換率達 25.7% 具高度吸引力",
+        "recommended_action": "116 學年起由甄選/聯登高流失名額移撥新設 10 名普高申請名額，採書審＋視訊面試",
+        "suggested_milestone": "10月名額流用",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-115-01-F01",
+        "report_id": "RPT-115-01",
+        "academic_year": "115",
+        "report_title": "111至115學年度新生生源與生源變化校務研究診斷報告",
+        "category": "高報名低轉換開發",
+        "college": "醫學與健康學院",
+        "dept": "物理治療系",
+        "evidence_metric": "道明報名 190 轉換 13.2%｜運動績優留存 96.6%",
+        "issue_summary": "普高申請報名踴躍且運動績優留存高達 96.6%(N=29)，高報名低轉換普高仍具轉化空間",
+        "recommended_action": "117 學年普高申請擴額 +5 名(15→20人)，鎖定道明、屏中、屏女辦理物治實驗室體驗營",
+        "suggested_milestone": "4月一階認養",
+        "severity": "medium"
+      },
+      {
+        "finding_id": "RPT-115-03-F03",
+        "report_id": "RPT-115-03",
+        "academic_year": "115",
+        "report_title": "四技三大招生管道各階段人數變化五階漏斗 IR 診斷報告",
+        "category": "普高申請缺位",
+        "college": "醫學與健康學院",
+        "dept": "保健營養系",
+        "evidence_metric": "申請名額 0 名｜甄選轉換率 20.2%｜流向嘉藥弘光",
+        "issue_summary": "普高申請長期缺位(0名)，導致社區普高對口生源直接流向嘉藥、弘光保營系",
+        "recommended_action": "116 學年移撥新闢 15 名普高申請名額＋復辦技優甄審 5% 名額並強化國考營養師證照宣傳",
+        "suggested_milestone": "10月名額流用",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-115-03-F04",
+        "report_id": "RPT-115-03",
+        "academic_year": "115",
+        "report_title": "四技三大招生管道各階段人數變化五階漏斗 IR 診斷報告",
+        "category": "普高申請缺位",
+        "college": "環境與生命學院",
+        "dept": "職業安全衛生系",
+        "evidence_metric": "申請名額 0 名｜甄選轉換率 34.5% 全校前茅",
+        "issue_summary": "甄選入學轉換率高達 34.5% 遠超全校均值(19.8%)，惟欠缺社區普高申請入學管道入口",
+        "recommended_action": "116 學年新闢 12 名普高申請名額＋復辦技優甄審對接屏東高工與中正高工",
+        "suggested_milestone": "10月名額流用",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-115-02-F01",
+        "report_id": "RPT-115-02",
+        "academic_year": "115",
+        "report_title": "111至115學年度歷學年期就學穩定度追蹤診斷報告",
+        "category": "中端穩定保學",
+        "college": "環境與生命學院",
+        "dept": "環境工程與科學系",
+        "evidence_metric": "S1 未預警率 71.5%｜1科不及格退學翻 2.1 倍",
+        "issue_summary": "大一上(S1)基礎數理單科紅燈效應明顯，期末不及格科次未於期中獲預警比率偏高",
+        "recommended_action": "啟動第 4–6 週缺曠達 10% 自動紅燈推播＋第 8 週期中未滿 60 分達 2 科強制媒合 SI 同儕課輔",
+        "suggested_milestone": "9月智慧預警",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-115-02-F02",
+        "report_id": "RPT-115-02",
+        "academic_year": "115",
+        "report_title": "111至115學年度歷學年期就學穩定度追蹤診斷報告",
+        "category": "晚錄取固本交接",
+        "college": "人文與管理學院",
+        "dept": "休閒與遊憩事業管理系",
+        "evidence_metric": "聯登第4志願後棄保 38.35%｜休學工作因占 49.7%",
+        "issue_summary": "聯登第 4 志願後晚錄取生與第 III 象限技高生於大一上因半工半讀休退風險偏高；且無普高申請名額",
+        "recommended_action": "聯登放榜 72h 導師電訪試算減免＋S1 開放申請每月 1 萬多元學習助學金＋116 新闢 8 名普高申請",
+        "suggested_milestone": "8月暑期交接",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-115-03-F05",
+        "report_id": "RPT-115-03",
+        "academic_year": "115",
+        "report_title": "四技三大招生管道各階段人數變化五階漏斗 IR 診斷報告",
+        "category": "普高申請缺位",
+        "college": "人文與管理學院",
+        "dept": "資訊科技與管理系",
+        "evidence_metric": "申請名額 0 名｜S1 未預警率 72.8%",
+        "issue_summary": "111–115 欠缺普高申請入口，且大一程式基礎科目需早期預警介入支持",
+        "recommended_action": "116 學年新設 6 名普高申請名額（採學習歷程書審＋視訊面試）並導入暑期 AI 先修微學分",
+        "suggested_milestone": "10月名額流用",
+        "severity": "medium"
+      },
+      {
+        "finding_id": "RPT-115-04-F01",
+        "report_id": "RPT-115-04",
+        "academic_year": "115",
+        "report_title": "不同招生管道之休退學表現與畢業率診斷報告",
+        "category": "境外專班轉型控管",
+        "college": "全校跨院專班",
+        "dept": "國際暨兩岸事務處×各系",
+        "evidence_metric": "外國生單招退學 40.0%｜1+4國專部續學 91.3%",
+        "issue_summary": "115 國專部報部 0 人，而舊制一般外國生單招逾期未註冊退學達 40%（21/24）觸發連兩年紅燈",
+        "recommended_action": "修訂《外國學生招生規定》增訂視訊華語口試與財力查核；本國流用缺額優先重啟 1+4 國際專修部",
+        "suggested_milestone": "10月名額流用",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-115-01-F02",
+        "report_id": "RPT-115-01",
+        "academic_year": "115",
+        "report_title": "111至115學年度新生生源與生源變化校務研究診斷報告",
+        "category": "5+2醫專貫通與五專完免",
+        "college": "護理學院",
+        "dept": "助產與婦嬰健康照護系",
+        "evidence_metric": "二技支柱占 45.61%｜臺南專校 32.28% 返鄉回流",
+        "issue_summary": "二技為本校最穩固生源且留存逾 95%，外縣市醫專五專生具高度返鄉回流與南下升讀潛力",
+        "recommended_action": "與育英、樹人、慈惠、敏惠、仁德及臺南護專簽署 5+2 學分預審無縫抵免 MOU",
+        "suggested_milestone": "6月報到競合",
+        "severity": "medium"
+      },
+      {
+        "finding_id": "RPT-115-05-F01",
+        "report_id": "RPT-115-05",
+        "academic_year": "115",
+        "report_title": "高教深耕附錄1完善就學協助機制IR診斷與7部法規精進成果報告",
+        "category": "深耕扶弱與法規鬆綁",
+        "college": "全校跨院專班",
+        "dept": "全校跨院系共通",
+        "evidence_metric": "附錄1實支率 94.07%｜C2募款減 62.6%｜安心就學 115.09.16 版",
+        "issue_summary": "115附錄1尚有52.7萬元未支餘額，且簡報擬補助未入學考生面試費具違規追繳風險；115.09.16版要點仍排除大一S1新生與Young Carers",
+        "recommended_action": "配合115.11.20全校法規盤點續修安心就學要點開放大一S1與Young Carers、改階梯給薪與候補自動遞補，未入學考生補助改列校內自籌款",
+        "suggested_milestone": "9月智慧預警",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-115-06-F01",
+        "report_id": "RPT-115-06",
+        "academic_year": "115",
+        "report_title": "各專業系科國家考試考照率與教師教學評量關聯及滯後效應之校務研究",
+        "category": "國考瓶頸科目輔導",
+        "college": "醫學與健康學院",
+        "dept": "保健營養系",
+        "evidence_metric": "營養師通過率 14.29% (<全國23.47%)｜聽不懂比例 3.16%",
+        "issue_summary": "四技護理(83.18%)與物治(46.88%)展現創新教學1–2年滯後正向突破，惟保營系國考通過率仍低於全國均值",
+        "recommended_action": "鎖定大一至大三 3–5 門關鍵瓶頸科目導入「營養師練功坊」AI調適性數位題庫與考取證照學長姐隨班 SI 伴讀",
+        "suggested_milestone": "9月智慧預警",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-115-07-F01",
+        "report_id": "RPT-115-07",
+        "academic_year": "115",
+        "report_title": "115年度畢業滿1、3、5年學生就業調查IR深度分析報告",
+        "category": "三實課程與核心證照",
+        "college": "環境與生命學院",
+        "dept": "應用化學及材料科學系",
+        "evidence_metric": "滿1年課程相符度 55.0%｜UCAN全校幫助率僅 1.63%",
+        "issue_summary": "全校滿3年就業率校正還原達98.84%（月薪48,607元），惟應化與生技初年學用相符度與核心證照需求偏低",
+        "recommended_action": "配合116化材與生科整併，強制將經濟部 iPAS 淨零碳規劃管理師／化學乙級技術士嵌入大二大三必修並推動雙師專題銜接實習留用",
+        "suggested_milestone": "10月名額流用",
+        "severity": "high"
+      },
+      {
+        "finding_id": "RPT-114-01-F01",
+        "report_id": "RPT-114-01",
+        "academic_year": "114",
+        "report_title": "114學年度校務發展計畫基準與招生保學基線報告（對齊表1-3、表2-10）",
+        "category": "經濟不利扶弱保學",
+        "college": "護理學院",
+        "dept": "健康事業管理系",
+        "evidence_metric": "表2-10基準：就學穩定率 88.07%｜經濟不利續學率 90.39%",
+        "issue_summary": "外校升讀之經濟不利大一新生於首學期(S1)因工讀適應壓力易產生休學念頭",
+        "recommended_action": "修訂《激勵學習安心就學作業要點》，開放外校經濟不利新生於 S1 申請多元學習助學金並銜接第4週缺曠預警",
+        "suggested_milestone": "9月智慧預警",
+        "severity": "medium"
+      }
+    ],
+    "sample_116_import": {
+      "report_meta": {
+        "report_id": "RPT-116-PREVIEW",
+        "academic_year": "116",
+        "title": "116學年度四技普高申請新闢名額與智慧預警成效期中專責報告（匯入示範）",
+        "topic": "116年度追蹤｜漏斗改善與預警成效",
+        "published_date": "2027-11-05",
+        "cohort_scope": "112–116 學年度五世代滾動追蹤",
+        "author_unit": "研發與永續發展處 校務研究與永續發展中心"
+      },
+      "findings": [
+        {
+          "finding_id": "RPT-116-PREVIEW-F01",
+          "report_id": "RPT-116-PREVIEW",
+          "academic_year": "116",
+          "report_title": "116學年度四技普高申請新闢名額與智慧預警成效期中專責報告（匯入示範）",
+          "category": "新闢名額成效檢核",
+          "college": "醫學與健康學院",
+          "dept": "保健營養系",
+          "evidence_metric": "116新闢申請 15 名 → 一階報名 64 人次、註冊率 93.3%",
+          "issue_summary": "116 首年新闢普高申請名額報名倍數達 4.2 倍，惟二階撞期仍有 22% 考生流向中部競校",
+          "recommended_action": "117 學年申請名額由 15 名擴編至 22 名，並增開週六下午彈性面試梯次",
+          "suggested_milestone": "10月名額流用",
+          "severity": "medium"
+        },
+        {
+          "finding_id": "RPT-116-PREVIEW-F02",
+          "report_id": "RPT-116-PREVIEW",
+          "academic_year": "116",
+          "report_title": "116學年度四技普高申請新闢名額與智慧預警成效期中專責報告（匯入示範）",
+          "category": "中端穩定保學",
+          "college": "醫學與健康學院",
+          "dept": "健康美容系",
+          "evidence_metric": "大一 S1 缺曠紅燈 14.2%｜工作休學占 52%",
+          "issue_summary": "進四技與日四技部分新生校外美容實務工讀時數過長，影響第 4–6 週出席穩定度",
+          "recommended_action": "媒合校內產學實習工讀替代校外零工，並啟動大一導師雙週關懷與彈性修業輔導",
+          "suggested_milestone": "9月智慧預警",
+          "severity": "high"
+        },
+        {
+          "finding_id": "RPT-116-PREVIEW-F03",
+          "report_id": "RPT-116-PREVIEW",
+          "academic_year": "116",
+          "report_title": "116學年度四技普高申請新闢名額與智慧預警成效期中專責報告（匯入示範）",
+          "category": "五專完免一條龍",
+          "college": "護理學院",
+          "dept": "護理系",
+          "evidence_metric": "五專完免註冊 142 人｜專四實習留存升至 88.9%",
+          "issue_summary": "五專完全免試持續成長，惟專四臨床實習初期(S7)跨縣市醫院適應壓力仍需強化支持",
+          "recommended_action": "全面落實專四臨床實習雙導師制（導師費 600 元）並增設實習前 OSCA 模擬演練微學分",
+          "suggested_milestone": "9月智慧預警",
+          "severity": "medium"
+        }
+      ]
+    }
   }
 };

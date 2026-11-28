@@ -1371,6 +1371,119 @@ svg rect[data-tip]:hover {
   stroke-width: 2px;
 }
 
+/* ==========================================================================
+   Annual IR Report Import Portal & Findings Database Styles
+   ========================================================================== */
+.import-dropzone {
+  border: 2px dashed var(--brand-accent);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  text-align: center;
+  transition: background 0.18s ease, border-color 0.18s ease;
+  cursor: pointer;
+}
+
+.import-dropzone:hover, .import-dropzone.dragover {
+  background: var(--brand-primary-light);
+  border-color: var(--brand-primary);
+}
+
+.db-stat-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.source-trace-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--brand-primary-light);
+  color: var(--brand-primary);
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  cursor: pointer;
+}
+
+.source-trace-pill:hover {
+  background: var(--brand-primary);
+  color: #ffffff;
+}
+
+.preview-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--status-green-bg);
+  border: 1px solid var(--status-green);
+  display: none;
+}
+
+textarea.ir-textarea {
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: var(--font-sans);
+}
+
+.preview-box.open {
+  display: block;
+}
+
+/* Dual-Source Provenance Verification Panel & Cloud KPI Citation Footer */
+.provenance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 12px;
+}
+
+.provenance-col {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+
+.provenance-col-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--brand-primary);
+  margin-bottom: 6px;
+}
+
+.provenance-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.provenance-list li {
+  margin-bottom: 3px;
+}
+
+.kpi-source-foot {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-color);
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 /* Print Diagnostic Sheet Mode */
 @media print {
   .alert-ticker-bar, .nav-tabs, .header-actions, .gis-filter-bar,

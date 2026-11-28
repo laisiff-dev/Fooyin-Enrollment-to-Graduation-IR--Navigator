@@ -1,10 +1,13 @@
 # 輔英科技大學全週期招生與保學決策導航系統
-**Fooyin Enrollment-to-Graduation IR Navigator (SSOT v2.2)**
+**Fooyin Enrollment-to-Graduation IR Navigator (SSOT v2.5 — 雲端×官網雙來源查驗暨年度IR報告資料庫版)**
 
 🌐 **線上互動決策導航系統（GitHub Pages）**：  
 👉 **[https://laisiff-dev.github.io/Fooyin-Enrollment-to-Graduation-IR--Navigator/](https://laisiff-dev.github.io/Fooyin-Enrollment-to-Graduation-IR--Navigator/)**
 
-貫穿 **「前端精準選才 × 中端穩定保學 × 後端適時畢業」** 之單一真實數據源（Single Source of Truth, SSOT）校務研究決策中樞，嚴格採行 **「校內地端清洗去識別化、雲端純統計視覺化（K-匿名遮罩 $K \ge 3$）」** 之雲地分流資安架構。
+🎬 **內建完整操作流程教學影片（`06:27` Full HD 1080p｜臺灣繁中語音旁白 ＋ 毫秒級內嵌／外掛雙軌字幕）**：  
+開啟網頁後點擊右上角 **`🎬 完整操作影片 (語音+字幕)`** 即可線上觀看或依 10 大章節一鍵跳轉！
+
+貫穿 **「前端精準選才 × 中端穩定保學 × 後端適時畢業 × 畢業流向國考實證」** 之單一真實數據源（Single Source of Truth, SSOT）校務研究決策中樞，嚴格採行 **「校內地端清洗去識別化、雲端純統計視覺化（K-匿名遮罩 $K \ge 3$）」** 之雲地分流資安架構。
 
 ---
 
@@ -27,9 +30,18 @@ Fooyin Enrollment-to-Graduation IR Navigator/
 │   ├── etl_pipeline.py          # 校內地端自動化防呆 ETL 主管線（三軌主鍵 + 鹽值 SHA-256 + 六大檢核器）
 │   ├── validators.py            # 報部前六大自動防呆檢核器與 K-匿名化實作
 │   ├── mappings.py              # 4 學院 16 系暨學士後護理系、運動績優歸戶、114_base2 完全中學與 Haversine 座標字典
-│   └── audit_engine.py          # 12+1 法規修訂檢核 × 115–117 中長程校發 KPI 規則引擎與勝算比統計檢定
+│   ├── audit_engine.py          # 12+1 法規雙來源查驗（雲端IR報告 × 輔英官網文號）× 表2-10 最新校發 KPI 連動引擎
+│   └── report_importer.py       # 年度 IR 專責招生報告匯入解析器與單系 IR 診斷單關聯母庫建置引擎
+├── scripts/
+│   └── generate_tutorial_video.py # 10 大章節 1080p Full HD 臺灣繁中語音與毫秒級雙軌字幕影片自動產製管線
+├── video/
+│   ├── 輔英全週期招生保學決策導航系統_完整操作教學.mp4
+│   ├── operation_guide_zhTW.srt / .vtt
+│   └── chapter_timestamps.json  # 10 大章節跳轉時間索引
 └── tests/
-    └── test_etl_validators.py   # 8 項防呆檢核、三軌雜湊去識別化、辛普森悖論與勝算比單元測試
+    ├── test_etl_validators.py   # 六大防呆檢核、三軌雜湊去識別化、辛普森悖論與勝算比單元測試
+    ├── test_report_importer.py  # 年度 IR 專責報告匯入與診斷單雙向溯源關聯資料庫測試
+    └── test_frontend_integrity.py # DOM 契約、雙來源法規 KPI 佐證欄位與教學影片章節完整性測試
 ```
 
 ---

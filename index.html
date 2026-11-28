@@ -6,7 +6,7 @@
   <title>輔英科技大學全週期招生與保學決策導航系統｜Fooyin Enrollment-to-Graduation IR Navigator</title>
   <!-- Leaflet 免金鑰開放圖磚樣式（國土測繪中心 NLSC WMTS + Esri；離線時自動切換內建 SVG 雷達圖） -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="css/styles.css?v=2.2" />
+  <link rel="stylesheet" href="css/styles.css?v=2.5" />
 </head>
 <body>
   <!-- 預警跑馬燈 (移植並升級 -deep-education/AlertTicker.jsx) -->
@@ -14,9 +14,9 @@
     <span class="ticker-badge">SSOT 即時診斷預警</span>
     <div class="ticker-items">
       <span class="ticker-item" data-target-tab="tab-funnel">🚨 [斷點四] 職安・保營・高長・資科管・休憩 5 系普高申請名額為 0，建議 116 移撥新闢</span>
-      <span class="ticker-item" data-target-tab="tab-retention">⚠️ [保學缺口] 大一 S1 期末不及格科次達 64.0% 未於期中獲預警，啟動第 4–6 週缺曠 10% 自動紅燈</span>
-      <span class="ticker-item" data-target-tab="tab-regulation">🟠 [法令治理] 預警要點・英檢門檻・招生基金・境外獎助 4 法規逾 9–11 年未修，列 115-2 優先審議</span>
-      <span class="ticker-item" data-target-tab="tab-workflow">📋 [閉環派工] 385 名仍在休學學生納編期滿前 30 日復學專責個管｜115/12/07 座談會 L2 數據簽認版</span>
+      <span class="ticker-item" data-target-tab="tab-retention">⚠️ [保學缺口] 115就學穩定率升至 90.72%，惟 S1 不及格達 64.0% 未獲期中預警，啟動第 4–6 週缺曠 10% 自動紅燈</span>
+      <span class="ticker-item" data-target-tab="tab-regulation">🟠 [官網×雲端雙查驗] 預警要點・英檢門檻・招生基金・學籍規則 4 法規逾 3.9–11.2 年未修（境外獎助/導師/抵免官網確認114–115已修）</span>
+      <span class="ticker-item" data-target-tab="tab-workflow">📋 [閉環派工] 串聯雲端硬碟 13 份完成 IR 報告與 11/24 定稿校發計畫表 2-10 KPI｜115/12/07 座談會 L2 數據簽認版</span>
     </div>
   </div>
 
@@ -33,8 +33,10 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="btn-start-tour" class="btn btn-accent-tour" title="逐步聚光燈高亮指引每個畫面如何操作">🧭 啟動介面動態導覽 (7步實境教學)</button>
-        <button id="btn-open-guide" class="btn btn-primary" title="開啟系統操作步驟 SOP 與動態介面圖解">📖 操作步驟與動態圖解</button>
+        <button id="btn-quick-import" class="btn btn-primary" title="快速前往「年度 IR 專責招生報告匯入口」與診斷單關聯資料庫">📥 年度 IR 報告匯入口</button>
+        <button id="btn-open-video" class="btn btn-accent-tour" title="播放含臺灣繁中語音旁白與字幕之完整操作流程教學影片">🎬 完整操作影片 (語音+字幕)</button>
+        <button id="btn-start-tour" class="btn" title="逐步聚光燈高亮指引每個畫面如何操作">🧭 啟動介面動態導覽</button>
+        <button id="btn-open-guide" class="btn" title="開啟系統操作步驟 SOP 與動態介面圖解">📖 操作步驟圖解</button>
         <button id="btn-export-dept-csv" class="btn" title="匯出 UTF-8 BOM CSV 供 Excel 開啟無亂碼">⬇ 匯出 4院16+1系 CSV</button>
         <button id="btn-print-sheet" class="btn" title="列印當前篩選之單系 IR 診斷單">🖨 列印單系診斷單</button>
         <button id="btn-theme" class="btn" title="切換深色／淺色決策面板">🌗 主題切換</button>
@@ -82,7 +84,7 @@
       <button class="nav-tab" data-tab="tab-retention"><span class="tab-num">M3</span>S1–S8 穩定度與三階段智慧預警</button>
       <button class="nav-tab" data-tab="tab-simulator"><span class="tab-num">M4</span>管道品質四象限與名額流用模擬器</button>
       <button class="nav-tab" data-tab="tab-regulation"><span class="tab-num">M5</span>12+1 法規修訂與 115–117 校發 KPI</button>
-      <button class="nav-tab" data-tab="tab-workflow"><span class="tab-num">M6</span>全學年派工閉環・診斷單與公式架構</button>
+      <button class="nav-tab" data-tab="tab-workflow"><span class="tab-num">M6</span>年度IR報告匯入庫・診斷單與派工閉環</button>
     </nav>
   </header>
 
@@ -598,18 +600,18 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">後端延伸接口｜串聯《畢業 1/3/5 年學生就業調查 IR 報告》表現</h3>
-              <p class="card-subtitle">預留 SSOT 契約欄位 `alumni_135_extension_schema`，將管道評估由準時畢業延伸至國考證照與薪資</p>
+              <h3 class="card-title">後端實證串聯｜雲端硬碟《畢業 1/3/5 年就業調查》×《六大系科國考考照率 IR 報告》</h3>
+              <p id="alumni-source-subtitle" class="card-subtitle">已串聯雲端 115 年度畢業流向庫（N=6,480，滿1/3/5年就業率 81.22%→98.84%→99.43%）與 114 國考考照率實證</p>
             </div>
           </div>
           <div class="table-wrap">
             <table class="ir-table">
               <thead>
                 <tr>
-                  <th>核心入學管道</th>
-                  <th class="num">國考／核心證照通過率</th>
-                  <th class="num">畢後1年全職就業率</th>
-                  <th class="num">畢後3年經常性月薪中位數</th>
+                  <th>核心系科／入學管道</th>
+                  <th class="num">最新國考／核心證照率</th>
+                  <th class="num">就業率實證（滿1/3年）</th>
+                  <th class="num">滿 3 年加權平均月薪</th>
                 </tr>
               </thead>
               <tbody id="tbody-alumni-135"></tbody>
@@ -654,16 +656,30 @@
         <div class="step-guide-steps">
           <span class="pulse-dot"></span>
           <strong style="font-size:12.5px;">本頁操作 3 步驟（可點選任一步驟直接演練）：</strong>
-          <span class="step-pill" data-step-demo="m5-1"><span class="step-pill-num">1</span>優先檢視下方橘底標示「逾 8–11 年未修」之 4 項核心法規</span>
+          <span class="step-pill" data-step-demo="m5-1"><span class="step-pill-num">1</span>優先檢視下方橘底標示「逾 3.9–11.2 年未修」之 4 項優先法規與官網最新核定文號</span>
           <span class="step-pill" data-step-demo="m5-2"><span class="step-pill-num">2</span>直接點擊表格最左欄「模擬通過」核取方塊</span>
-          <span class="step-pill" data-step-demo="m5-3"><span class="step-pill-num">3</span>觀察上方「KPI 6-1 法規完成修訂率」進度條與綠燈即時跳升</span>
+          <span class="step-pill" data-step-demo="m5-3"><span class="step-pill-num">3</span>觀察上方雲端最新「表 2-10 KPI 6-1 法規檢核修訂率」進度條與綠燈即時跳升</span>
         </div>
         <button class="btn btn-primary" data-demo-action="m5">▶ 動態示範勾選連動</button>
       </div>
 
+      <!-- 雲端硬碟 × 輔英官網雙重權威資料來源檢核總覽卡 -->
+      <div id="provenance-audit-card" class="card" style="margin-bottom:16px;border-left:4px solid var(--brand-accent);">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div>
+            <h3 class="card-title">🔎 法規修訂與校發 KPI 雙重權威資料源同步檢核（Google 雲端硬碟最新定稿 × 輔英科大官網 `fy.edu.tw`）</h3>
+            <p class="card-subtitle">
+              本頁所有法規日期與 KPI 指標均已完成「雲端硬碟《115完成IR議題》報告、《★115-117校務發展計畫書(定稿) 表1-3/表2-10》(115.11.24)、《116計畫書1123版檢核對照表》(115.11.25)、《11月深耕管考會議紀錄》(115.11.26)」及「輔英官網各處室法規專區」交叉驗證！
+            </p>
+          </div>
+          <span id="badge-sync-date" class="badge badge-green">雙來源同步查驗：2026-11-28</span>
+        </div>
+        <div id="provenance-reconcile-box" class="provenance-grid"></div>
+      </div>
+
       <div class="callout callout-warn">
-        🟠 <strong>法規 × 策略 × KPI 動態聯動（移植並升級 REGULATION-FUYIN-CHECK ＆ LONTERM-FUYIN）：</strong>
-        橘底標示逾 <strong>8–11 年未修</strong>之四大優先法規；您可直接勾選下方表格左側核取方塊模擬「審議通過」，上方校發 KPI 6-1 達成率將即時連動更新！
+        🟠 <strong>法規 × 策略 × KPI 動態聯動（雙來源校正版）：</strong>
+        經輔英官網查驗，12 項既有法規中已有 <strong>7 項於 114–115 學年完成修訂</strong>（如導師辦法 `115.07.01`、安心就學 `115.09.16`、抵免學分 `115.10.08`、境外獎助 `114.06.26`）；橘底標示<strong>逾 3.9–11.2 年未修之 4 項優先法規</strong>，勾選下方核取方塊即可即時模擬推進表 2-10 `KPI 6-1` 邁向 `100%`！
       </div>
 
       <!-- 115-117 校發計畫與高教深耕 KPI 燈號卡 -->
@@ -673,13 +689,15 @@
       <div id="reg-table-card" class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">12 項修訂法規 ＋ 1 項新訂《校務研究資料庫蒐集處理利用辦法》審議追蹤總表</h3>
-            <p class="card-subtitle">對應簡報第 22–23 頁整合總表，綁定招生委員會、教務、學務、獎助、行政與校務會議權責路徑</p>
+            <h3 class="card-title">12 項修訂法規 ＋ 1 項新訂《校務研究資料庫蒐集處理利用辦法》雙來源查驗與審議追蹤總表</h3>
+            <p class="card-subtitle">同時列示「雲端硬碟完成 IR 報告引用基準」與「輔英科大官網最新核定日期／教育部備查函號」，精準鎖定 115-2 增修條文</p>
           </div>
           <div class="control-group">
-            <label class="control-label" for="sel-reg-issue">依議題篩選：</label>
+            <label class="control-label" for="sel-reg-issue">依議題／狀態篩選：</label>
             <select id="sel-reg-issue">
-              <option value="ALL">全部議題（12+1 項全列）</option>
+              <option value="ALL">全部法規（12+1 項全列）</option>
+              <option value="OVERDUE_ORANGE">🟠 橘底優先未修（逾 3.9–11.2 年）</option>
+              <option value="RECENT_114_115">✅ 114–115 官網已修（待增訂 IR 配套）</option>
               <option value="議題一">議題一｜生源與獎助法規</option>
               <option value="議題二">議題二｜穩定度與保學法規</option>
               <option value="議題三">議題三｜入學管道與畢業門檻</option>
@@ -691,10 +709,10 @@
             <thead>
               <tr>
                 <th style="width:42px;">模擬通過</th>
-                <th>法規名稱與未修年限</th>
-                <th>對應IR議題</th>
-                <th>權責審議會議路徑</th>
-                <th>核心條文修正重點</th>
+                <th>法規名稱與官網最新核定日</th>
+                <th>雙來源查驗佐證（雲端IR報告 × 輔英官網文號）</th>
+                <th>權責會議路徑</th>
+                <th>115-2 核心條文增修重點</th>
                 <th>目前管考狀態</th>
               </tr>
             </thead>
@@ -705,46 +723,200 @@
     </section>
 
     <!-- ==================================================================
-         TAB 6｜全學年 IR 派工閉環、單系診斷單號追蹤與雲地資安／公式架構
+         TAB 6｜年度 IR 專責報告匯入口、診斷資料庫、全學年派工閉環與單系診斷單追蹤
          ================================================================== -->
     <section id="tab-workflow" class="tab-pane">
       <div class="step-guide-strip">
         <div class="step-guide-steps">
           <span class="pulse-dot"></span>
           <strong style="font-size:12.5px;">本頁操作 3 步驟（可點選任一步驟直接演練）：</strong>
-          <span class="step-pill" data-step-demo="m6-1"><span class="step-pill-num">1</span>對照 4月・6月・8月・9月・10月 五大時間節點確認院系當月任務</span>
-          <span class="step-pill" data-step-demo="m6-2"><span class="step-pill-num">2</span>於「單系 IR 診斷單號追蹤制」輸入系科問題與對策，點擊「＋立案新增」</span>
-          <span class="step-pill" data-step-demo="m6-3"><span class="step-pill-num">3</span>點擊「⬇ 匯出診斷單追蹤 CSV」或右上角「🖨 列印單系診斷單」簽認歸檔</span>
+          <span class="step-pill" data-step-demo="m6-1"><span class="step-pill-num">1</span>於「年度 IR 報告匯入口」上傳或載入新年度專責報告寫入診斷資料庫</span>
+          <span class="step-pill" data-step-demo="m6-2"><span class="step-pill-num">2</span>由「報告診斷發現資料庫」勾選或下拉帶入，自動生成各系 IR 診斷單</span>
+          <span class="step-pill" data-step-demo="m6-3"><span class="step-pill-num">3</span>跨年追蹤單系診斷單狀態，並匯出 JSON/CSV 資料庫或列印簽認</span>
         </div>
-        <button class="btn btn-primary" data-demo-action="m6">▶ 動態示範立案派工</button>
+        <button class="btn btn-primary" data-demo-action="m6">▶ 動態示範報告匯入與派單</button>
       </div>
 
-      <!-- 全學年 5 大節點派工閉環 -->
-      <div id="timeline-card" class="card" style="margin-bottom:18px;">
+      <!-- 區塊一：年度 IR 專責招生報告匯入口 ＆ 歷年專責報告櫃 -->
+      <div id="report-import-hub" class="card" style="margin-bottom:18px;border-left:4px solid var(--brand-teal);">
         <div class="card-header">
           <div>
-            <h3 class="card-title">全學年「IR 數據驅動 × 院系閉環協作」五大時間節點自動化派工流程</h3>
-            <p class="card-subtitle">對齊座談會簡報第 25 頁回饋機制，將靜態報表升級為 4月・6月・8月・9月學期中・10月 行動派工閉環</p>
+            <h3 class="card-title">📥 年度 IR 專責招生報告匯入口 ＆ 歷年專責診斷報告總庫</h3>
+            <p class="card-subtitle">
+              每年完成之 IR 專責招生報告（生源變化・就學穩定度・五階漏斗・管道休退畢）可由此匯入建檔，自動解析結構化發現並作為下方「單系 IR 診斷單」之權威資料庫！
+            </p>
+          </div>
+          <div class="db-stat-bar">
+            <span id="badge-db-summary" class="badge badge-green">資料庫載入中...</span>
+            <button id="btn-export-db-json" class="btn" title="匯出歷年報告與診斷單完整關聯資料庫備份">⬇ 匯出報告暨診斷資料庫 (.json)</button>
+            <button id="btn-reset-db" class="btn" title="清除本機暫存新增紀錄，還原為系統內建 114–115 基線資料庫">🔄 還原預設基線庫</button>
           </div>
         </div>
-        <div id="workflow-timeline" class="timeline-list"></div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <!-- 左側：多格式年度報告匯入口 -->
+          <div class="school-detail-box" style="margin:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="font-size:14px;color:var(--brand-primary);">① 新增／匯入年度 IR 專責招生報告</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btn-load-116-sample" class="btn btn-accent-tour" style="padding:4px 10px;font-size:12px;">🧪 載入 116 學年報告範例</button>
+                <button id="btn-download-report-tpl" class="btn" style="padding:4px 10px;font-size:12px;">⬇ 下載 CSV 範本</button>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:105px 140px 1fr;gap:8px;margin-bottom:8px;">
+              <div>
+                <label class="control-label" for="inp-rpt-year">診斷學年度</label>
+                <select id="inp-rpt-year" style="width:100%;margin-top:3px;">
+                  <option value="116" selected>116 學年度</option>
+                  <option value="117">117 學年度</option>
+                  <option value="118">118 學年度</option>
+                  <option value="115">115 學年度</option>
+                  <option value="114">114 學年度</option>
+                </select>
+              </div>
+              <div>
+                <label class="control-label" for="inp-rpt-id">專責報告編號</label>
+                <input id="inp-rpt-id" type="text" value="RPT-116-01" style="width:100%;margin-top:3px;" />
+              </div>
+              <div>
+                <label class="control-label" for="inp-rpt-topic">專責議題分類</label>
+                <select id="inp-rpt-topic" style="width:100%;margin-top:3px;">
+                  <option value="議題一｜生源與生源變化">議題一｜生源與生源變化</option>
+                  <option value="議題二｜歷學年期就學穩定度">議題二｜歷學年期就學穩定度</option>
+                  <option value="議題三A｜四技五階招生漏斗">議題三A｜四技五階招生漏斗</option>
+                  <option value="議題三B｜管道品質與準時畢業">議題三B｜管道品質與準時畢業</option>
+                  <option value="綜合專責招生診斷" selected>年度綜合專責招生診斷</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <label class="control-label" for="inp-rpt-title">專責報告標題</label>
+              <input id="inp-rpt-title" type="text" placeholder="例如：116學年度四技普高申請新闢名額與智慧預警成效診斷報告" style="width:100%;margin-top:3px;" />
+            </div>
+
+            <div id="dropzone-ir-report" class="import-dropzone" style="margin-bottom:8px;">
+              <input id="file-ir-report" type="file" accept=".docx,.csv,.json,.md,.txt" style="display:none;" />
+              <div style="font-weight:700;font-size:13px;color:var(--brand-primary);">
+                📂 點擊選取或拖放年度報告檔案（支援 Word `.docx`、`.csv`、`.json`、`.md`、`.txt`）
+              </div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
+                於瀏覽器本地端離線解析院系名稱、量化指標（%／人數）與建議對策，原始報告絕不上傳外網
+              </div>
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <label class="control-label" for="txt-report-paste">或直接貼上專責報告重點結論段落（每段一項發現）：</label>
+              <textarea id="txt-report-paste" class="ir-textarea" placeholder="貼上報告摘要段落，系統將自動辨識 4 院 16+1 系、數據指標與建議行動..."></textarea>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button id="btn-parse-report" class="btn btn-primary">🔍 智慧解析並預覽診斷條目</button>
+              <span id="lbl-import-status" style="font-size:12px;color:var(--text-muted);">支援跨年度累積建檔（自動保存於本機資料庫）</span>
+            </div>
+
+            <div id="import-preview-panel" class="preview-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong id="preview-summary-title" style="color:var(--status-green);font-size:13px;"></strong>
+                <label style="font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+                  <input id="chk-auto-ticket-on-import" type="checkbox" checked />
+                  入庫同時自動派發為「單系 IR 診斷單」
+                </label>
+              </div>
+              <div id="preview-findings-list" style="font-size:12px;margin:8px 0;max-height:135px;overflow-y:auto;"></div>
+              <button id="btn-commit-import" class="btn btn-primary" style="width:100%;justify-content:center;">💾 確認寫入「年度 IR 專責報告資料庫」</button>
+            </div>
+          </div>
+
+          <!-- 右側：歷年已歸檔 IR 專責招生報告清冊 -->
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:14px;">② 歷年已建檔 IR 專責招生報告清冊（點選可篩選下方發現庫）</strong>
+              <div class="control-group">
+                <label class="control-label" for="sel-db-year">學年度篩選：</label>
+                <select id="sel-db-year">
+                  <option value="ALL">全部學年度</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height:425px;overflow-y:auto;border:1px solid var(--border-color);border-radius:8px;">
+              <table class="ir-table">
+                <thead>
+                  <tr>
+                    <th>學年・報告編號</th>
+                    <th>專責招生報告名稱與母體範圍</th>
+                    <th class="num">診斷發現數</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-annual-reports"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- 單系 IR 診斷單號追蹤制 -->
+      <!-- 區塊二：年度 IR 報告「診斷發現資料庫」（作為單系診斷單之關聯母庫） -->
+      <div id="findings-db-card" class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">🗄️ 年度 IR 專責報告「診斷發現資料庫」（單系 IR 診斷單關聯母庫）</h3>
+            <p class="card-subtitle">彙整歷年專責報告所有結構化診斷條目；可勾選多筆「批次轉立單系診斷單」，或單筆一鍵派工追蹤</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="sel-finding-report-filter">
+              <option value="ALL">全部來源報告</option>
+            </select>
+            <button id="btn-batch-create-tickets" class="btn btn-primary">⚡ 將勾選發現批次轉立「單系 IR 診斷單」</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+          <table class="ir-table">
+            <thead>
+              <tr>
+                <th style="width:36px;"><input id="chk-all-findings" type="checkbox" title="全選未派單之診斷發現" /></th>
+                <th>發現編號・來源報告</th>
+                <th>對應院系</th>
+                <th>報告實證數據指標</th>
+                <th>診斷問題與建議改善對策</th>
+                <th>派單連動狀態</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-report-findings"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 區塊三：單系 IR 診斷單號追蹤制（由上方報告資料庫直接驅動！） -->
       <div id="ticket-card" class="card" style="margin-bottom:18px;">
         <div class="card-header">
           <div>
-            <h3 class="card-title">單系 IR 診斷單號追蹤制（仿效長庚標竿建立院系年度追蹤閉環）</h3>
-            <p class="card-subtitle">支援於 115/12/07 座談會現場新增院系診斷需求單並匯出追蹤 CSV</p>
+            <h3 class="card-title">📋 單系 IR 診斷單號追蹤制（直接串聯「年度 IR 專責報告資料庫」溯源管考）</h3>
+            <p class="card-subtitle">每張診斷單皆綁定來源專責報告編號與實證指標；可由資料庫下拉自動帶入，並跨學年度追蹤執行狀態</p>
           </div>
-          <button id="btn-export-tickets-csv" class="btn">⬇ 匯出診斷單追蹤 CSV</button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="sel-ticket-year-filter">
+              <option value="ALL">全部學年度診斷單</option>
+            </select>
+            <button id="btn-export-tickets-csv" class="btn">⬇ 匯出診斷單追蹤 CSV</button>
+          </div>
         </div>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:var(--bg-elevated);border-radius:8px;border:1px solid var(--border-color);">
-          <input id="inp-ticket-dept" type="text" placeholder="系科名稱（如：保健營養系）" style="width:170px;" />
-          <input id="inp-ticket-issue" type="text" placeholder="輸入 IR 數據診斷問題..." style="flex:1;min-width:200px;" />
-          <input id="inp-ticket-action" type="text" placeholder="輸入院系具體改善行動與配套..." style="flex:1;min-width:220px;" />
-          <button id="btn-add-ticket" class="btn btn-primary">＋ 立案新增診斷單</button>
+        <div style="padding:12px;background:var(--bg-elevated);border-radius:8px;border:1px solid var(--border-color);margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <label class="control-label" for="sel-ticket-from-db" style="color:var(--brand-primary);">📚 從「年度 IR 報告資料庫」選取發現自動帶入：</label>
+            <select id="sel-ticket-from-db" style="flex:1;min-width:280px;">
+              <option value="">— 手動輸入，或點此從歷年 IR 專責報告資料庫選取診斷條目自動帶入 —</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="inp-ticket-dept" type="text" placeholder="系科名稱（如：保健營養系）" style="width:165px;" />
+            <input id="inp-ticket-metric" type="text" placeholder="報告實證指標（如：申請名額0名）" style="width:205px;" />
+            <input id="inp-ticket-issue" type="text" placeholder="輸入 IR 數據診斷問題..." style="flex:1;min-width:190px;" />
+            <input id="inp-ticket-action" type="text" placeholder="輸入院系具體改善行動與配套..." style="flex:1;min-width:210px;" />
+            <button id="btn-add-ticket" class="btn btn-primary">＋ 立案新增診斷單</button>
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -752,16 +924,28 @@
             <thead>
               <tr>
                 <th>診斷單號</th>
+                <th>學年・來源報告溯源</th>
                 <th>所屬院系</th>
                 <th>派工節點</th>
-                <th>IR 數據問題診斷</th>
+                <th>IR 報告數據診斷（含實證指標）</th>
                 <th>具體改善行動與配套</th>
-                <th>追蹤狀態</th>
+                <th>管考狀態更新</th>
               </tr>
             </thead>
             <tbody id="tbody-tickets"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- 區塊四：全學年 5 大節點派工閉環 -->
+      <div id="timeline-card" class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">全學年「IR 數據驅動 × 院系閉環協作」五大時間節點自動化派工流程</h3>
+            <p class="card-subtitle">對齊座談會簡報第 25 頁回饋機制，將年度專責報告轉化為 4月・6月・8月・9月學期中・10月 行動派工閉環</p>
+          </div>
+        </div>
+        <div id="workflow-timeline" class="timeline-list"></div>
       </div>
 
       <!-- 招生認養教師 -> 大一導師暑期數位交接單 -->
@@ -1029,13 +1213,58 @@
     </div>
   </div>
 
+  <!-- ====================================================================
+       完整操作流程教學影片播放器視窗 (Full HD Narrated & Subtitled Video Modal)
+       ==================================================================== -->
+  <div id="video-modal" class="guide-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
+    <div class="guide-modal-dialog" style="max-width:1120px;">
+      <div class="guide-modal-header">
+        <div>
+          <h2 id="video-modal-title" style="margin:0;font-size:18px;">🎬 系統完整操作流程教學影片 v2.5（06:27 Full HD｜臺灣繁中語音旁白 ＋ 毫秒級內嵌／外掛雙軌字幕）</h2>
+          <div style="font-size:12px;opacity:0.9;margin-top:2px;">
+            完整涵蓋：四層鑽取分層鎖、M1 八縣市 GIS、M2 漏斗桑基早鳥、M3 穩定度預警、M4 名額模擬與國考就業、M5 官網×雲端雙來源法規與 KPI、M6 年度專責報告匯入庫與診斷單溯源
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <a href="video/輔英全週期招生保學決策導航系統_完整操作教學.mp4" download class="btn" style="background:#ffffff;color:#0f4c81;border:none;text-decoration:none;font-weight:800;">⬇ 下載 MP4 影片 (1080p)</a>
+          <a href="video/operation_guide_zhTW.srt" download class="btn" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.45);text-decoration:none;">⬇ 下載 SRT 字幕</a>
+          <button id="btn-close-video" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.4);">✕ 關閉影片</button>
+        </div>
+      </div>
+      <div class="guide-modal-body" style="padding:16px 20px;">
+        <div style="background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--border-color);">
+          <video id="tutorial-video-player" controls preload="metadata" style="width:100%;max-height:62vh;display:block;background:#000;">
+            <source src="video/輔英全週期招生保學決策導航系統_完整操作教學.mp4?v=2.5" type="video/mp4" />
+            <track kind="subtitles" srclang="zh-TW" label="繁體中文字幕" src="video/operation_guide_zhTW.vtt?v=2.5" default />
+            您的瀏覽器不支援 HTML5 影片播放，請直接點擊上方按鈕下載 MP4 檔案觀看。
+          </video>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">📍 點擊 10 大章節按鈕可精準跳轉至對應教學段落（語音・字幕・畫面毫秒級同步）：</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" data-video-seek="0">00:00 開場與導覽入口</button>
+            <button class="btn" data-video-seek="34.8">00:34 四層鑽取與分層鎖</button>
+            <button class="btn" data-video-seek="68.8">01:08 M1 生源與 GIS 圖台</button>
+            <button class="btn" data-video-seek="108.2">01:48 M2 漏斗・桑基與早鳥</button>
+            <button class="btn" data-video-seek="147.3">02:27 M3 穩定度與智慧預警</button>
+            <button class="btn" data-video-seek="186.2">03:06 M4 名額模擬與國考就業</button>
+            <button class="btn" data-video-seek="227.1">03:47 M5 官網×雲端法規與KPI</button>
+            <button class="btn" data-video-seek="274.0">04:34 M6 專責報告匯入口</button>
+            <button class="btn" data-video-seek="318.0">05:17 M6 診斷單溯源與派工</button>
+            <button class="btn" data-video-seek="359.0">05:59 單頁演練與總結</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 外部免金鑰 Leaflet JS（若內網離線無法載入，系統自動切換內建 SVG 同心圓雷達圖） -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <!-- 地端 ETL 產出之純統計去識別化 SSOT 資料契約 -->
-  <script src="data/ssot_ir_data.js?v=2.2"></script>
+  <script src="data/ssot_ir_data.js?v=2.5"></script>
   <!-- 視覺化圖表引擎與主控制器 -->
-  <script src="js/charts.js?v=2.2"></script>
-  <script src="js/app.js?v=2.2"></script>
+  <script src="js/charts.js?v=2.5"></script>
+  <script src="js/app.js?v=2.5"></script>
 </body>
 </html>
 

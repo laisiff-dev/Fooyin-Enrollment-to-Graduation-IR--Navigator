@@ -32,13 +32,15 @@ raw_*.csv
 roster_*.csv
 student_*.csv
 
-# 5. Python / OS / IDE 系統快取
+# 5. Python / OS / IDE 系統快取與影片編碼暫存檔
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
 venv/
 .pytest_cache/
+video/build_cache/
+video/build_cache_v24/
 .DS_Store
 Thumbs.db
 

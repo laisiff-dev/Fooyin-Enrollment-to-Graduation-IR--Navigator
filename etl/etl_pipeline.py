@@ -24,6 +24,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from etl.audit_engine import (
     INSTITUTIONAL_KPIS_115_117,
+    PROVENANCE_REGISTRY,
     REGULATIONS_12_PLUS_1,
     compute_odds_ratio_ci,
     evaluate_channel_red_lights,
@@ -33,6 +34,10 @@ from etl.mappings import (
     FOOYIN_CENTER,
     classify_distance_ring,
     haversine_km,
+)
+from etl.report_importer import (
+    build_initial_ir_report_database,
+    import_report_file,
 )
 from etl.validators import (
     ThreeTrackLinker,
@@ -485,12 +490,23 @@ def build_ssot_payload() -> Dict[str, Any]:
             "channels": evaluated_channels,
             "alumni_135_extension_schema": {
                 "enabled_preview": True,
-                "source_report": "畢業135年學生就業調查IR深度分析報告（預留串接接口）",
+                "source_report": "雲端硬碟《115年度畢業135年學生就業調查IR深度分析報告》(2026-11-14, N=6,480) ＆《各專業系科國家考試考照率與教學評量關聯IR報告》(2026-11-17)",
+                "school_summary_115": {
+                    "yr1_employment_pct": 81.22,
+                    "yr3_employment_pct": 98.84,
+                    "yr5_employment_pct": 99.43,
+                    "yr1_avg_salary_ntd": 45819,
+                    "yr3_avg_salary_ntd": 48607,
+                    "yr5_avg_salary_ntd": 61971,
+                    "yr3_same_company_retention_pct": 89.81,
+                },
                 "metrics": [
-                    {"channel": "日四技申請入學(普高)", "license_pass_pct": 78.5, "yr1_fulltime_pct": 91.2, "yr3_median_salary_ntd": 44800},
-                    {"channel": "日二技申請入學", "license_pass_pct": 86.4, "yr1_fulltime_pct": 94.6, "yr3_median_salary_ntd": 48500},
-                    {"channel": "日五專完全/優先免試", "license_pass_pct": 81.2, "yr1_fulltime_pct": 92.0, "yr3_median_salary_ntd": 45200},
-                    {"channel": "日四技聯合登記分發", "license_pass_pct": 62.1, "yr1_fulltime_pct": 85.4, "yr3_median_salary_ntd": 41200},
+                    {"channel": "四技護理系／普高申請主力", "license_pass_pct": 83.18, "yr1_fulltime_pct": 100.0, "yr3_median_salary_ntd": 49972},
+                    {"channel": "五專護理科（55.1%升二技→滿3年就業）", "license_pass_pct": 82.28, "yr1_fulltime_pct": 100.0, "yr3_median_salary_ntd": 47695},
+                    {"channel": "助產與婦嬰健康照護系（日二技/四技）", "license_pass_pct": 75.00, "yr1_fulltime_pct": 100.0, "yr3_median_salary_ntd": 61167},
+                    {"channel": "物理治療系（114國考超全國+15.2%）", "license_pass_pct": 46.88, "yr1_fulltime_pct": 83.33, "yr3_median_salary_ntd": 46081},
+                    {"channel": "職業安全衛生系（甲乙級職安證照98.8%）", "license_pass_pct": 98.80, "yr1_fulltime_pct": 100.0, "yr3_median_salary_ntd": 51189},
+                    {"channel": "醫學檢驗生物技術系科（滿3年100%就業）", "license_pass_pct": 37.50, "yr1_fulltime_pct": 91.46, "yr3_median_salary_ntd": 57047},
                 ],
             },
         },
@@ -511,6 +527,7 @@ def build_ssot_payload() -> Dict[str, Any]:
             },
         },
         "regulation_kpi_links": {
+            "provenance_registry": PROVENANCE_REGISTRY,
             "regulations": REGULATIONS_12_PLUS_1,
             "kpis": INSTITUTIONAL_KPIS_115_117,
         },
@@ -573,14 +590,14 @@ def build_ssot_payload() -> Dict[str, Any]:
                 },
             ],
             "diagnostic_tickets": [
-                {"ticket_no": "IR-115-NUR-01", "college": "護理學院", "dept": "護理系", "milestone": "6月報到競合", "issue": "申請報到後流向長庚林口/嘉義校區占大宗", "action": "備取倍率拉升至2.0倍＋第一志願正取首日報到加發1萬＋附醫就業保證宣導", "owner": "護理系主任", "status": "執行追蹤中", "priority": "high"},
-                {"ticket_no": "IR-115-ELD-02", "college": "護理學院", "dept": "高齡及長期照護事業系", "milestone": "10月名額流用", "issue": "111–115普高申請名額為0，但甄選轉換率25.7%高於全校19.8%", "action": "116學年由高流失管道移撥新設10名普高申請名額，採書審＋視訊面試", "owner": "高長系主任", "status": "提送招委會", "priority": "high"},
-                {"ticket_no": "IR-115-PT-03", "college": "醫學與健康學院", "dept": "物理治療系", "milestone": "4月一階認養", "issue": "普高申請熱門且運動績優留存達96.6%(N=29)", "action": "117學年申請擴額+5名(15→20人)，鎖定道明、屏中、屏女實驗室參訪", "owner": "物治系主任", "status": "已核定排程", "priority": "medium"},
-                {"ticket_no": "IR-115-HN-04", "college": "醫學與健康學院", "dept": "保健營養系", "milestone": "10月名額流用", "issue": "普高申請缺位(0名)，放棄生易流向嘉藥、弘光保營系", "action": "116學年新闢15名普高申請名額＋復辦技優甄審5%名額", "owner": "保營系主任", "status": "提送招委會", "priority": "high"},
-                {"ticket_no": "IR-115-OSH-05", "college": "環境與生命學院", "dept": "職業安全衛生系", "milestone": "10月名額流用", "issue": "甄選轉換率34.5%全校前茅，惟欠缺普高申請入口", "action": "116學年新闢12名普高申請＋復辦屏東高工/中正高工技優甄審對接", "owner": "職安系主任", "status": "提送招委會", "priority": "high"},
-                {"ticket_no": "IR-115-EES-06", "college": "環境與生命學院", "dept": "環境工程與科學系", "milestone": "9月智慧預警", "issue": "S1基礎數理單科紅燈效應明顯，未預警比率71.5%偏高", "action": "第4-6週缺曠10%自動紅燈＋第8週期中未滿60分強制媒合SI同儕課輔", "owner": "環工系主任", "status": "學期中預警", "priority": "high"},
-                {"ticket_no": "IR-115-LRM-07", "college": "人文與管理學院", "dept": "休閒與遊憩事業管理系", "milestone": "8月暑期交接", "issue": "聯登第4志願後生源與第III象限技高生S1休學工作比例高", "action": "聯登72h電訪試算減免＋S1申請每月1萬多元學習助學金＋彈性修業", "owner": "休憩系主任", "status": "派工執行中", "priority": "medium"},
-                {"ticket_no": "IR-115-INT-08", "college": "全校跨院專班", "dept": "國際暨兩岸事務處×各系", "milestone": "10月名額流用", "issue": "115國專部報部0人，一般外國生單招逾期未註冊退學達40%", "action": "增訂入學前視訊華語口試與財力查核；本國缺額優先流用重啟1+4國專部", "owner": "國際長", "status": "紅燈列管", "priority": "high"},
+                {"ticket_no": "IR-115-NUR-01", "academic_year": "115", "source_report_id": "RPT-115-03", "finding_id": "RPT-115-03-F01", "evidence_metric": "報到放棄 34.80%｜流向長庚 424 人次", "college": "護理學院", "dept": "護理系", "milestone": "6月報到競合", "issue": "申請報到後流向長庚林口/嘉義校區占大宗", "action": "備取倍率拉升至2.0倍＋第一志願正取首日報到加發1萬＋附醫就業保證宣導", "owner": "護理系主任", "status": "執行追蹤中", "priority": "high"},
+                {"ticket_no": "IR-115-ELD-02", "academic_year": "115", "source_report_id": "RPT-115-03", "finding_id": "RPT-115-03-F02", "evidence_metric": "申請名額 0 名｜甄選轉換率 25.7%", "college": "護理學院", "dept": "高齡及長期照護事業系", "milestone": "10月名額流用", "issue": "111–115普高申請名額為0，但甄選轉換率25.7%高於全校19.8%", "action": "116學年由高流失管道移撥新設10名普高申請名額，採書審＋視訊面試", "owner": "高長系主任", "status": "提送招委會", "priority": "high"},
+                {"ticket_no": "IR-115-PT-03", "academic_year": "115", "source_report_id": "RPT-115-01", "finding_id": "RPT-115-01-F01", "evidence_metric": "道明報名 190 轉換 13.2%｜運績留存 96.6%", "college": "醫學與健康學院", "dept": "物理治療系", "milestone": "4月一階認養", "issue": "普高申請熱門且運動績優留存達96.6%(N=29)", "action": "117學年申請擴額+5名(15→20人)，鎖定道明、屏中、屏女實驗室參訪", "owner": "物治系主任", "status": "已核定排程", "priority": "medium"},
+                {"ticket_no": "IR-115-HN-04", "academic_year": "115", "source_report_id": "RPT-115-03", "finding_id": "RPT-115-03-F03", "evidence_metric": "申請名額 0 名｜甄選轉換率 20.2%", "college": "醫學與健康學院", "dept": "保健營養系", "milestone": "10月名額流用", "issue": "普高申請缺位(0名)，放棄生易流向嘉藥、弘光保營系", "action": "116學年新闢15名普高申請名額＋復辦技優甄審5%名額", "owner": "保營系主任", "status": "提送招委會", "priority": "high"},
+                {"ticket_no": "IR-115-OSH-05", "academic_year": "115", "source_report_id": "RPT-115-03", "finding_id": "RPT-115-03-F04", "evidence_metric": "申請名額 0 名｜甄選轉換率 34.5%", "college": "環境與生命學院", "dept": "職業安全衛生系", "milestone": "10月名額流用", "issue": "甄選轉換率34.5%全校前茅，惟欠缺普高申請入口", "action": "116學年新闢12名普高申請＋復辦屏東高工/中正高工技優甄審對接", "owner": "職安系主任", "status": "提送招委會", "priority": "high"},
+                {"ticket_no": "IR-115-EES-06", "academic_year": "115", "source_report_id": "RPT-115-02", "finding_id": "RPT-115-02-F01", "evidence_metric": "S1 未預警率 71.5%｜1科紅燈翻 2.1 倍", "college": "環境與生命學院", "dept": "環境工程與科學系", "milestone": "9月智慧預警", "issue": "S1基礎數理單科紅燈效應明顯，未預警比率71.5%偏高", "action": "第4-6週缺曠10%自動紅燈＋第8週期中未滿60分強制媒合SI同儕課輔", "owner": "環工系主任", "status": "學期中預警", "priority": "high"},
+                {"ticket_no": "IR-115-LRM-07", "academic_year": "115", "source_report_id": "RPT-115-02", "finding_id": "RPT-115-02-F02", "evidence_metric": "聯登第4志願後棄保 38.35%｜工作休學 49.7%", "college": "人文與管理學院", "dept": "休閒與遊憩事業管理系", "milestone": "8月暑期交接", "issue": "聯登第4志願後生源與第III象限技高生S1休學工作比例高", "action": "聯登72h電訪試算減免＋S1申請每月1萬多元學習助學金＋彈性修業", "owner": "休憩系主任", "status": "派工執行中", "priority": "medium"},
+                {"ticket_no": "IR-115-INT-08", "academic_year": "115", "source_report_id": "RPT-115-04", "finding_id": "RPT-115-04-F01", "evidence_metric": "外國生單招退學 40.0%｜國專部續學 91.3%", "college": "全校跨院專班", "dept": "國際暨兩岸事務處×各系", "milestone": "10月名額流用", "issue": "115國專部報部0人，一般外國生單招逾期未註冊退學達40%", "action": "增訂入學前視訊華語口試與財力查核；本國缺額優先流用重啟1+4國專部", "owner": "國際長", "status": "紅燈列管", "priority": "high"},
             ],
             "handover_demo_cases": [
                 {"hash_id": "HASH_9f2a8c41b0e3", "admitted_dept": "護理系 (日四技)", "channel": "聯合登記分發 (第6志願)", "origin_region": "中彰投苗區 (跨區南下)", "quadrant_tag": "第 IV 象限零星校", "recruiter_note": "8/10 完成 72h 固本電訪，已協助試算 3.5 萬學雜費減免並保留校內四人房宿舍。", "mentor_priority": "開學第 1 週優先晤談｜媒合中部同鄉學長姐家族＋住宿生活關懷"},
@@ -588,18 +605,28 @@ def build_ssot_payload() -> Dict[str, Any]:
                 {"hash_id": "HASH_7b30c19fe612", "admitted_dept": "物理治療系 (日四技)", "channel": "申請入學 (早鳥第二波推薦)", "origin_region": "屏東縣 (高報名低轉換潛力校)", "quadrant_tag": "第 II 象限潛力普高", "recruiter_note": "4月一階後認養教師輔導完成實驗室參訪，放棄競校確認就讀本校。", "mentor_priority": "開學第 3 週追蹤｜強化解剖生理基礎學科共讀小組，確保優秀新生獎階梯續領"},
             ],
         },
+        "ir_report_database": build_initial_ir_report_database(),
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fooyin IR Navigator On-Premise Poka-Yoke ETL Pipeline")
     parser.add_argument("--out-dir", default=str(ROOT_DIR / "data"), help="Output directory for SSOT JSON/JS")
+    parser.add_argument("--import-report", help="Optional path to an annual IR report (.docx/.md/.txt/.csv/.json) to ingest into ir_report_database")
+    parser.add_argument("--report-year", default="116", help="Academic year for --import-report (e.g. 116)")
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     payload = build_ssot_payload()
+
+    if args.import_report:
+        imported = import_report_file(Path(args.import_report), academic_year=str(args.report_year))
+        db = payload["ir_report_database"]
+        db["reports"].insert(0, imported["report_meta"])
+        db["findings"] = imported["findings"] + db["findings"]
+        print(f"[OK] Imported annual report '{imported['report_meta']['title']}' ({len(imported['findings'])} findings)")
 
     json_path = out_dir / "ssot_ir_data.json"
     js_path = out_dir / "ssot_ir_data.js"
